@@ -62,16 +62,28 @@ For the resolver (task 4):
 A tone is a pack: it can hold many models, for example one per gain setting. Search returns tones, so
 the resolver also has to pick a model inside each one, using a second request (`/models?tone_id=`).
 One amp, drive and cab for 3 options is 9 searches plus up to 9 model lists, about 18 requests.
-Worst case, when nearly every search fails, is 45 searches plus the model lists. The resolver has no cap
-yet: decide in task 5, once we see real numbers. A failed request also ends the whole run for now.
+The first real run took 15. Worst case, when nearly every search fails, is 45 searches plus the model
+lists, so `tone_prompt.py` stops at 30 requests and keeps the options it has finished.
 
-Listing models (from the API docs and the plugin's code; untested by us):
+Listing models (works for amps, pedals and cab IRs, tested 2026-12-24):
 
 - `GET /api/v1/models?tone_id=`, `page_size` max 300 (default 10). Models come in the owner's order.
 - Leave out `architecture`: NAM then defaults to A2, the format the plugin plays, and the plugin leaves
   it out for cab IRs too.
 - Useful fields: `id`, `name`, `size`, `architecture_version` (null for IRs). There is no gain field, so
   the resolver reads the gain from the name.
+
+## Gemini (task 5, checked 2026-12-24)
+
+- We use the Interactions API, which Google recommends over the older `generateContent`. Docs:
+  https://aistudio.google.com/docs/interactions
+- It stores requests by default (1 day on the free tier). We send `store: false`.
+- It accepts our descriptor schema as is, but ignores `maxLength`, so we still check every answer.
+- Default model `gemini-3.5-flash-lite` (author's choice, free tier): about 6 s and 1,100 tokens in,
+  1,800 out per prompt. Free daily limits are only shown at https://aistudio.google.com/rate-limit.
+- First run, "karnivool rhythm": 3 distinct rigs from real captures, but no Peavey 5150 as the "faithful"
+  amp, unlike our hand-written example. Compare models in task 7.
+- The resolver ignores a pedal's own settings, so it can pick a high-drive capture for a light boost.
 
 ## Presets
 
