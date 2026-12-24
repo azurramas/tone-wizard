@@ -460,7 +460,8 @@ Before any building, the main Claude Code session plans with the author and they
 - **Agents for Phase 1:** lead (main session, also writes the code) + `reviewer`
   (`.claude/agents/reviewer.md`, read-only). Tester: reconsider at task 7. Developer: reconsider in
   Phase 2. Designer: Phase 3. Revisit at each phase start.
-- **License:** MIT. **First LLM provider:** Gemini. **Presets:** only for options the author picks.
+- **License:** MIT. **First LLM provider:** Gemini. **Presets:** all 3 options, without
+  embedded models (changed after task 1; to be confirmed in task 6).
 - **Phase 1 tasks**, one reviewable change each:
   0. Setup: record this agreement, fix plan mismatches, add the reviewer.
   1. Read PresetBuilder; summarize what we reuse (no code).
@@ -468,7 +469,7 @@ Before any building, the main Claude Code session plans with the author and they
   3. Schemas (descriptor, chain, effects registry) with validation and clamping tests.
   4. Resolver: descriptor → 3 chains, tested offline with made-up fixtures.
   5. Gemini provider: prompt → descriptor, usage logging. First end-to-end run.
-  6. Preset writing for picked options. First listening check.
+  6. Preset writing for all 3 options. Check that the plugin downloads the models. First listening check.
   7. Claude provider, eval prompts, side-by-side report.
   8. Recipes and LLM rerank, only if the report shows they're needed.
 - **Noted for Phase 1.5:** the fork already has a noise gate, block EQ, pitch shift and stereo
@@ -513,9 +514,10 @@ options, refinement, tone profile, Gemini, descriptor/resolver design, time-base
 - Implements TONE3000 search client (trimmed rows, no caching, rate-limit backoff), recipe lookup,
   Stage 1 (LLM → ToneDescriptor), Stage 2 (resolver querying TONE3000 per slot), optional Stage 3
   rerank, schema validation, usage logging. Local-folder scan as a secondary source.
-- Output lists each chosen tone with name, creator and a tone3000.com link, **and writes the options
-  the author picks as `.t3kpreset`** (e.g. `--write-preset A`; never all 3 automatically, because the
-  files embed downloaded models, see §7.1) via PresetBuilder's writer, so the author can load them
+- Output lists each chosen tone with name, creator and a tone3000.com link, **and writes all 3
+  options as `.t3kpreset` without embedded models**: the plugin downloads a preset's models when the
+  author opens it, which respects §7.1. If that fails in testing, write only the option the author
+  picks, with models embedded. Adapts PresetBuilder's writer, so the author can load them
   in the TONE3000 plugin and actually hear them. Effects the plugin doesn't have yet (delay,
   chorus, etc.) are listed as notes in the output until Phase 2 adds them.
 - **Checking it without guitar gear** (the author is often away from gear):
