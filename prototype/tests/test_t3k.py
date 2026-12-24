@@ -80,6 +80,20 @@ class SearchTests(unittest.TestCase):
             self.search(reply(429), reply(429), reply(429))
         self.assertEqual(self.waits, [5, 10])
 
+    def test_models_request(self):
+        send = FakeSend(reply(body={"data": []}))
+        Client(FakeLogin(), send).models(42)
+        url = urlsplit(send.requests[0][0])
+        self.assertEqual((url.path, parse_qs(url.query)["tone_id"]), ("/api/v1/models", ["42"]))
+
+    def test_our_own_request_limit(self):
+        send = FakeSend(reply(), reply(429), reply())
+        client = Client(FakeLogin(), send, lambda seconds: None, max_requests=2)
+        client.models(1)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(T3kError, "our own limit of 2"):
+            client.models(2)  # retries count too
+        self.assertEqual(len(send.requests), 2)
+
     def test_blocked_and_offline_are_not_retried(self):
         for status, message in [(403, "blocked"), (0, "online"), (500, "status 500")]:
             with self.assertRaisesRegex(T3kError, message):

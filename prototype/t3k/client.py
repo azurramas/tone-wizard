@@ -11,13 +11,15 @@ from .http import T3kError
 MAX_PAGE_SIZE = 25
 MAX_ATTEMPTS = 3
 MAX_WAIT_S = 60
+ALL_MODELS = 300  # the most one page can hold
 
 
 class Client:
-    def __init__(self, login, send=http.send, sleep=time.sleep):
+    def __init__(self, login, send=http.send, sleep=time.sleep, max_requests=None):
         self._login = login
         self._send = send
         self._sleep = sleep
+        self._max_requests = max_requests
         self.log = []  # (status, headers, seconds) of every attempt, for search.py --inspect
 
     def search(self, query, gear=None, limit=10):
@@ -28,12 +30,18 @@ class Client:
             params["gears"] = gear
         return self._get("/api/v1/tones/search", params)
 
+    def models(self, tone_id):
+        """The captures inside a tone, in its owner's order. NAM ones come in the format the plugin plays (A2)."""
+        return self._get("/api/v1/models", {"tone_id": tone_id, "page": 1, "page_size": ALL_MODELS})
+
     def _get(self, path, params):
         url = f"{ORIGIN}{path}?{urlencode(params)}"
         token = self._login.access_token()
         refreshed = False
         attempt = 1
         while True:
+            if self._max_requests is not None and len(self.log) >= self._max_requests:
+                raise T3kError(f"Stopped at our own limit of {self._max_requests} TONE3000 requests.")
             started = time.monotonic()
             response = self._send(url, {"Authorization": f"Bearer {token}"})
             self.log.append((response.status, response.headers, time.monotonic() - started))

@@ -34,18 +34,25 @@ REFRESH_MARGIN_S = 60
 
 
 def publishable_key():
-    """The app's public ID. Same lookup order as the plugin build; .env.example has the community key."""
-    if key := os.environ.get("T3K_PUBLISHABLE_KEY"):
-        return key.strip()
-    for name in (".env.local", ".env", ".env.example"):
-        path = REPO_ROOT / name
+    """The app's public ID. .env.example has the community key."""
+    if key := setting("T3K_PUBLISHABLE_KEY"):
+        return key
+    raise T3kError("No T3K_PUBLISHABLE_KEY found in the environment or .env files.")
+
+
+def setting(name):
+    """From the environment or the .env files, in the same order as the plugin build. None if missing."""
+    if value := os.environ.get(name):
+        return value.strip()
+    for file in (".env.local", ".env", ".env.example"):
+        path = REPO_ROOT / file
         if not path.is_file():
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
             name_part, _, value = line.partition("=")
-            if name_part.strip() == "T3K_PUBLISHABLE_KEY" and value.strip():
+            if name_part.strip() == name and value.strip():
                 return value.strip().strip("\"'")
-    raise T3kError("No T3K_PUBLISHABLE_KEY found in the environment or .env files.")
+    return None
 
 
 # --- Token file ---------------------------------------------------------------

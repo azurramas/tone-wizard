@@ -34,12 +34,12 @@ class _NoRedirects(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_NoRedirects)
 
 
-def send(url, headers=None, data=None):
+def send(url, headers=None, data=None, timeout=30):
     """GET, or POST when `data` is given. HTTP errors are returned, not raised."""
     headers = {"Accept": "application/json", "User-Agent": "python-client/1.0", **(headers or {})}
     request = urllib.request.Request(url, data=data, headers=headers)
     try:
-        with _opener.open(request, timeout=30) as reply:
+        with _opener.open(request, timeout=timeout) as reply:
             return _response(reply.status, reply.headers, reply.read())
     except urllib.error.HTTPError as error:
         try:
