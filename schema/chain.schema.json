@@ -51,6 +51,7 @@
           "tone_id": { "type": "integer" },
           "model_id": { "type": "integer" },
           "title": { "type": "string" },
+          "model_name": { "type": "string", "description": "Which capture inside the tone." },
           "creator": { "type": "string", "description": "Must be shown wherever the tone is shown." }
         }
       },

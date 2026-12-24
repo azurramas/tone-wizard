@@ -3,6 +3,7 @@
 import copy
 import unittest
 
+from t3k.http import T3kError
 from tests.test_formats import example
 from wizard.formats import REGISTRY, check_chain, check_descriptor
 from wizard.resolver import AFTER_CAB, BEFORE_AMP, _boost, _gain_setting, is_good_match, match, resolve
@@ -41,6 +42,17 @@ class FakeCatalog:
         return {"data": next(t["models"] for t in self.tones if t["id"] == tone_id)}
 
 
+class FailingCatalog(FakeCatalog):
+    def __init__(self, tones, after):
+        super().__init__(tones)
+        self.after = after
+
+    def search(self, *args):
+        if len(self.requests) >= self.after:
+            raise T3kError("limit")
+        return super().search(*args)
+
+
 def picks(chain):
     return {block.get("role", "cab"): block["source"]["tone_id"] for block in chain["blocks"] if "source" in block}
 
@@ -69,7 +81,8 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(chains[1]["name"], "Karnivool-inspired rhythm (modern tight)")
         self.assertEqual(chains[0]["why"], self.first["why"])
         self.assertEqual(chains[0]["blocks"][2]["source"], {
-            "kind": "tone3000", "tone_id": 1, "model_id": 102, "title": "Peavey 5150", "creator": "someone"})
+            "kind": "tone3000", "tone_id": 1, "model_id": 102, "title": "Peavey 5150",
+            "model_name": "Lead gain 7", "creator": "someone"})
         for chain in chains:
             self.assertEqual(check_chain(chain), (chain, []))
         self.assertEqual(self.warnings, [])
@@ -162,6 +175,14 @@ class ResolverTests(unittest.TestCase):
         self.first["amp"]["search"] = ["Ampeg SVT"]
         rows = [tone(7, "Ampeg SVT", "amp", downloads=500), tone(8, "Ampeg SVT bass", "amp"), *CATALOG[3:]]
         self.assertEqual(picks(self.resolve_first(*rows))["amp"], 8)
+
+    def test_finished_options_survive_a_failure(self):
+        chains, warnings = resolve(self.tone, FailingCatalog(CATALOG, after=8))
+        self.assertEqual((len(chains), warnings), (1, ["modern_tight: not finished. limit"]))
+
+    def test_failure_before_the_first_option_is_raised(self):
+        with self.assertRaises(T3kError):
+            resolve(self.tone, FailingCatalog(CATALOG, after=0))
 
     def test_empty_catalog(self):
         self.assertEqual(self.resolve(tone(4, "Tube Screamer", "pedal")), [])

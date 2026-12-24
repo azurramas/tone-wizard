@@ -9,6 +9,8 @@ import math
 import re
 from dataclasses import dataclass
 
+from t3k.http import T3kError
+
 from .formats import check_chain
 
 # Default signal order. Captures sit between comp and eq.
@@ -41,11 +43,13 @@ class Pick:
     def source(self):
         return {"kind": "tone3000", "tone_id": self.tone["id"], "model_id": self.model["id"],
                 "title": self.tone.get("title") or "Untitled",
+                "model_name": self.model.get("name") or "Unnamed",
                 "creator": (self.tone.get("user") or {}).get("username") or "unknown"}
 
 
 def resolve(descriptor, catalog):
-    """Returns (chains, warnings). An option without any usable amp is left out, with a warning."""
+    """Returns (chains, warnings). An option without any usable amp is left out, with a warning.
+    If TONE3000 fails halfway, the finished options are kept."""
     return _Resolver(descriptor["target"], catalog).run(descriptor["candidates"])
 
 
@@ -61,7 +65,13 @@ class _Resolver:
     def run(self, candidates):
         chains, warnings = [], []
         for candidate in candidates:
-            chain = self.chain(candidate)
+            try:
+                chain = self.chain(candidate)
+            except T3kError as error:
+                if not chains:
+                    raise
+                warnings.append(f"{candidate['style']}: not finished. {error}")
+                break  # the next option would fail too
             if chain is None:
                 warnings.append(f"{candidate['style']}: no usable amp and cab found, option left out")
                 continue
