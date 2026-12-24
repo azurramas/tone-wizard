@@ -1,0 +1,56 @@
+# Prototype notes
+
+Facts we checked, so nobody has to look them up again. "Untested" means read in code or docs only.
+
+## Reusing Tone3000-PresetBuilder (task 1)
+
+Read at commit `87c7d74` of `tlennon-ie/Tone3000-PresetBuilder` (MIT, Python stdlib only). Its code is one
+2,000-line script, `t3k.py`, which exits the process on most errors. So: adapt the useful parts into
+small modules with its MIT notice, rather than vendor or depend on the whole script.
+
+| Part | Decision |
+|---|---|
+| OAuth sign-in (PKCE, localhost callback, refresh) | Adapt |
+| Binary preset writer and reader | Adapt; test the reader on `resources/factory-presets` |
+| Search and model listing | Write our own; use its parameters as reference |
+| Preferences, templates, installers, packaging | Skip |
+| Rig memory (80 artists) | Skip for now: no Karnivool, Jamiroquai, Nile Rodgers or Motown |
+
+Don't copy these behaviours:
+
+- It writes its login into the plugin's own settings file. Ours stays separate.
+- It saves tokens without restricting file permissions. Ours should be readable by the user only.
+- It doesn't retry a rate-limited (429) search.
+- It takes a tone's first model unless told otherwise. See "Model choice" below.
+- It downloads and embeds every model when building a preset. See "Presets" below.
+
+## TONE3000 API
+
+From https://www.tone3000.com/api and https://www.tone3000.com/api/terms, read 2026-12-24.
+
+- Limit: 100 requests/minute by default. Search is "heavily rate-limited", with no number given.
+  429 and Retry-After behaviour isn't documented. Measure in task 2.
+- Search: `GET /api/v1/tones/search`, `page_size` max 25. Filters include `gears`, `tags`, `makes`,
+  `format`, `architecture`, `verified`. Sort: `best-match`, `trending`, `newest`, `oldest`,
+  `downloads-all-time`.
+- Gear types: `amp` (needs a cab), `amp-cab` (complete), `cab`, `pedal`, `outboard`, `space`.
+- Terms list what independent apps use, and search is not on that list. Private use may work, but a
+  public release needs TONE3000's OK (PLAN.md §14).
+- Models: download only when the user asks. Don't cache or bundle the catalog. Keep creator names.
+- The API docs and terms say nothing about sending tone data to an LLM.
+
+## Model choice (gap in the plan)
+
+A tone is a pack: it can hold many models, for example one per gain setting. Search returns tones, so
+the resolver also has to pick a model inside each one, using a second request (`/models?tone_id=`).
+One amp, drive and cab for 3 options is 9 searches plus up to 9 model lists, about 18 requests.
+
+## Presets
+
+- The plugin still reads the older format PresetBuilder writes, and converts it (`PresetFile.h`,
+  `ChainSnapshotMigration.h`).
+- Models don't have to be embedded. If they're missing, the plugin downloads them when the preset is
+  loaded, if the user is signed in there (`queueActiveModelLoad`, `ProcessorHistory.cpp`). Untested.
+- Decided: write all 3 options without models, so each downloads only when the author opens it.
+  Test this in task 6. Fallback: write only the picked option, with its models embedded.
+- The plugin lowers short cab IRs by 18 dB. PresetBuilder adds 7.7 dB back; check by ear in task 6.
