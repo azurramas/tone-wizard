@@ -72,3 +72,8 @@ One amp, drive and cab for 3 options is 9 searches plus up to 9 model lists, abo
 - Decided: write all 3 options without models, so each downloads only when the author opens it.
   Test this in task 6. Fallback: write only the picked option, with its models embedded.
 - The plugin lowers short cab IRs by 18 dB. PresetBuilder adds 7.7 dB back; check by ear in task 6.
+- One plugin EQ can't do a low cut and a low shelf together, nor a high cut and a high shelf
+  (`BlockEq.cpp`). Our `eq` allows both, so the preset writer (task 6) must use the EQs of two blocks,
+  or drop one and say so.
+- Whatever opens a chain's `local` files must check that the path stays inside the library folder.
+  The schema doesn't.
