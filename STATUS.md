@@ -3,8 +3,9 @@
 Where we are, for picking up in a new session. `PLAN.md` holds the plan; this file only tracks it.
 Update it at the end of each task. Keep it under a page: replace old text, don't append a log.
 
-**Now:** Phase 1 (Python prototype). Task 3 is done: the formats are in `schema/`.
-**Next:** task 4, the resolver. Wait for the author's OK to start.
+**Now:** Phase 1 (Python prototype). Task 4 is done: `prototype/wizard/resolver.py` turns a descriptor into 3 chains.
+**Next:** task 5, the Gemini provider and first full run. It also needs `Client.models(tone_id)`
+(see "Listing models" in `prototype/NOTES.md`). Wait for the author's OK to start.
 
 | # | Phase 1 task | State |
 |---|---|---|
@@ -12,8 +13,8 @@ Update it at the end of each task. Keep it under a page: replace old text, don't
 | 1 | Read PresetBuilder | done |
 | 2 | Spike: sign-in + one search | done |
 | 3 | Schemas + validation tests | done |
-| 4 | Resolver (offline) | next |
-| 5 | Gemini provider, first full run | |
+| 4 | Resolver (offline) | done |
+| 5 | Gemini provider, first full run | next |
 | 6 | Preset writing, first listen | |
 | 7 | Claude provider, evals, report | |
 | 8 | Recipes / rerank, if needed | |

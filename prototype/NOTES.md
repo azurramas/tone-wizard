@@ -62,6 +62,16 @@ For the resolver (task 4):
 A tone is a pack: it can hold many models, for example one per gain setting. Search returns tones, so
 the resolver also has to pick a model inside each one, using a second request (`/models?tone_id=`).
 One amp, drive and cab for 3 options is 9 searches plus up to 9 model lists, about 18 requests.
+Worst case, when nearly every search fails, is 45 searches plus the model lists. The resolver has no cap
+yet: decide in task 5, once we see real numbers. A failed request also ends the whole run for now.
+
+Listing models (from the API docs and the plugin's code; untested by us):
+
+- `GET /api/v1/models?tone_id=`, `page_size` max 300 (default 10). Models come in the owner's order.
+- Leave out `architecture`: NAM then defaults to A2, the format the plugin plays, and the plugin leaves
+  it out for cab IRs too.
+- Useful fields: `id`, `name`, `size`, `architecture_version` (null for IRs). There is no gain field, so
+  the resolver reads the gain from the name.
 
 ## Presets
 
