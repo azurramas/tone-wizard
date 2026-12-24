@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chain",
+  "description": "One playable rig. Block order is signal order. Param names and ranges are in effects.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "why", "instrument", "blocks"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "why": { "type": "string", "description": "One sentence shown on the option card." },
+    "instrument": { "enum": ["guitar", "bass"] },
+    "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/block" } },
+    "output_db": { "type": "number" }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "enabled", "params"],
+      "properties": {
+        "type": { "type": "string", "description": "nam, ir, or an effect from effects.json." },
+        "enabled": { "type": "boolean" },
+        "role": { "enum": ["drive", "amp"] },
+        "source": { "$ref": "#/$defs/source" },
+        "params": { "type": "object", "additionalProperties": { "type": "number" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "nam" } } },
+          "then": { "required": ["role"] },
+          "else": { "properties": { "role": false } }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["nam", "ir"] } } },
+          "then": { "required": ["source"] },
+          "else": { "properties": { "source": false } }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "enum": ["tone3000", "local"] } },
+      "if": { "properties": { "kind": { "const": "tone3000" } } },
+      "then": {
+        "additionalProperties": false,
+        "required": ["kind", "tone_id", "model_id"],
+        "properties": {
+          "kind": true,
+          "tone_id": { "type": "integer" },
+          "model_id": { "type": "integer" },
+          "title": { "type": "string" },
+          "creator": { "type": "string", "description": "Must be shown wherever the tone is shown." }
+        }
+      },
+      "else": {
+        "additionalProperties": false,
+        "required": ["kind", "path"],
+        "properties": {
+          "kind": true,
+          "path": { "type": "string", "minLength": 1, "description": "Relative to the user's library folder." }
+        }
+      }
+    }
+  }
+}

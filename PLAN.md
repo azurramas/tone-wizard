@@ -236,6 +236,7 @@ Two stages:
 {
   "target": {
     "reference": "Karnivool-inspired rhythm",
+    "instrument": "guitar",
     "role": "rhythm",
     "gain": "medium-high",
     "low_end": "tight",
@@ -247,7 +248,7 @@ Two stages:
       "style": "faithful",
       "why": "Closest to their recorded rig: tight American high-gain amp, V30 cab.",
       "amp": {
-        "search": ["modern high gain", "tight low end", "Mesa"],
+        "search": ["Peavey 5150", "EVH 5150"],
         "gain": "medium-high"
       },
       "drive": { "search": ["tube screamer boost"], "optional": true },
@@ -267,6 +268,9 @@ Two stages:
 The LLM receives: user prompt, tone profile, matching recipes, the **effect schema registry**
 (allowed effect types + param ranges), and a short summary of what the library contains
 (counts by role/make/tags — not the full list).
+
+`search` lists are best first, later entries are fallbacks. No `cab` means "find an amp capture that
+includes its cab". Full example: `schema/examples/karnivool.tone.json`.
 
 **Stage 2 — deterministic resolver (code, testable, no LLM):** for each candidate, search the
 library (and later TONE3000) with the descriptor's search terms, rank results, pick real files,

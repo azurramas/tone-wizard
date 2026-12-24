@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "name": "Karnivool-inspired rhythm (faithful)",
+  "why": "Drew Goddard's main amp is a Peavey 5150; a light boost keeps low tunings tight.",
+  "instrument": "guitar",
+  "blocks": [
+    { "type": "gate", "enabled": true, "params": { "threshold_db": -55, "release_ms": 50 } },
+    {
+      "type": "nam",
+      "enabled": true,
+      "role": "drive",
+      "source": { "kind": "tone3000", "tone_id": 1, "model_id": 11, "title": "Made-up Tube Screamer", "creator": "example" },
+      "params": { "input_db": 0, "output_db": 0 }
+    },
+    {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": { "kind": "tone3000", "tone_id": 2, "model_id": 22, "title": "Made-up Peavey 5150", "creator": "example" },
+      "params": { "input_db": 0, "output_db": 0 }
+    },
+    {
+      "type": "ir",
+      "enabled": true,
+      "source": { "kind": "tone3000", "tone_id": 3, "model_id": 33, "title": "Made-up 4x12 V30", "creator": "example" },
+      "params": { "mix": 1, "low_cut_hz": 20, "high_cut_hz": 20000 }
+    },
+    {
+      "type": "eq",
+      "enabled": true,
+      "params": {
+        "low_cut_hz": 20,
+        "low_shelf_db": 0,
+        "mid_hz": 800,
+        "mid_db": 2,
+        "mid_q": 0.9,
+        "high_shelf_db": 0,
+        "high_cut_hz": 20000
+      }
+    },
+    { "type": "reverb", "enabled": true, "params": { "size": 0.25, "damping": 0.5, "mix": 0.08 } }
+  ],
+  "output_db": 0
+}

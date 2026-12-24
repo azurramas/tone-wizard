@@ -1,0 +1,46 @@
+{
+  "target": {
+    "reference": "Karnivool-inspired rhythm",
+    "instrument": "guitar",
+    "role": "rhythm",
+    "gain": "medium-high",
+    "low_end": "tight",
+    "high_end": "smooth",
+    "mix_position": "forward"
+  },
+  "candidates": [
+    {
+      "style": "faithful",
+      "why": "Drew Goddard's main amp is a Peavey 5150; a light boost keeps low tunings tight.",
+      "amp": { "search": ["Peavey 5150", "EVH 5150"], "gain": "medium-high" },
+      "drive": { "search": ["Tube Screamer", "TS9"], "optional": true },
+      "cab": { "search": ["4x12 V30", "Mesa 4x12"] },
+      "effects": [
+        { "type": "gate", "params": { "threshold_db": -55 } },
+        { "type": "eq", "params": { "mid_hz": 800, "mid_db": 2 } },
+        { "type": "reverb", "params": { "size": 0.25, "mix": 0.08 } }
+      ]
+    },
+    {
+      "style": "modern_tight",
+      "why": "A boosted Rectifier with less low end: bigger and more modern than the band's own sound.",
+      "amp": { "search": ["Mesa Dual Rectifier", "Rectifier"], "gain": "high" },
+      "drive": { "search": ["Tube Screamer", "TS808"] },
+      "cab": { "search": ["Mesa 4x12 V30", "4x12 V30"] },
+      "effects": [
+        { "type": "gate", "params": { "threshold_db": -48, "release_ms": 30 } },
+        { "type": "eq", "params": { "low_cut_hz": 90, "high_cut_hz": 9000 } }
+      ]
+    },
+    {
+      "style": "warm_vintage",
+      "why": "Marshall crunch, like the JCM800 Mark Hosking has used: less gain, more midrange.",
+      "amp": { "search": ["Marshall JCM800", "JCM 900"], "gain": "medium" },
+      "cab": { "search": ["Marshall 4x12 Greenback", "Marshall 4x12"] },
+      "effects": [
+        { "type": "delay", "params": { "time_ms": 380, "mix": 0.08 } },
+        { "type": "reverb", "params": { "size": 0.35, "mix": 0.12 } }
+      ]
+    }
+  ]
+}
