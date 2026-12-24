@@ -18,7 +18,8 @@ def _load(name):
 
 
 REGISTRY = _load("effects.json")
-_DESCRIPTOR = Draft202012Validator(_load("tone_descriptor.schema.json"))
+DESCRIPTOR_SCHEMA = _load("tone_descriptor.schema.json")
+_DESCRIPTOR = Draft202012Validator(DESCRIPTOR_SCHEMA)
 _CHAIN = Draft202012Validator(_load("chain.schema.json"))
 
 
