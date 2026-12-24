@@ -460,6 +460,16 @@ Before any building, the main Claude Code session plans with the author and they
 - **Agents for Phase 1:** lead (main session, also writes the code) + `reviewer`
   (`.claude/agents/reviewer.md`, read-only). Tester: reconsider at task 7. Developer: reconsider in
   Phase 2. Designer: Phase 3. Revisit at each phase start.
+- **Agent models** (revisit with the agents):
+
+  | Agent | Model |
+  |---|---|
+  | Lead, reviewer, designer | Opus 5.6 |
+  | Tester | Sonnet 5.6 |
+  | Developer | Sonnet 5.6 by default; Opus 5.6 for audio-thread or threading code, or after a failed attempt |
+
+  The lead picks the developer's model per task and names it in the review summary. The author can
+  overrule it. Fable 5.2 only for a problem Opus is stuck on, and only if the author agrees.
 - **License:** MIT. **First LLM provider:** Gemini. **Presets:** all 3 options, without
   embedded models (changed after task 1; to be confirmed in task 6).
 - **Phase 1 tasks**, one reviewable change each:
