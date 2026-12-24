@@ -22,7 +22,8 @@ GAIN = {"clean": 0.1, "low": 0.3, "medium": 0.5, "medium-high": 0.7, "high": 0.9
 GAIN_WORDS = {"clean": 0.1, "edge": 0.3, "breakup": 0.3, "crunch": 0.5, "rhythm": 0.7, "lead": 0.8,
               "high gain": 0.9, "hi gain": 0.9, "highgain": 0.9, "metal": 0.9}
 BOOST_WORDS = ["boost", "boosted", "tube screamer", "808", "od808", "sd1"]
-# Sharing only the brand doesn't make it the right amp. Add brands here when that goes wrong.
+# Sharing only one of these words doesn't make it the right gear. Add to them when that goes wrong.
+COMMON_WORDS = {"reverb"}
 BRANDS = {"ampeg", "blackstar", "bogner", "boogie", "boss", "darkglass", "diezel", "engl", "evh", "fender", "fractal",
           "friedman", "gallien", "hiwatt", "ibanez", "krueger", "laney", "marshall", "mesa", "mxr", "orange", "peavey",
           "proco", "randall", "roland", "soldano", "victory", "vox"}
@@ -202,10 +203,10 @@ def match(query, text):
 
 
 def is_good_match(query, text):
-    """Is this the gear we searched for? Brands, cab sizes and short numbers aren't enough by themselves."""
+    """Is this the gear we searched for? Brands, common words, cab sizes and short numbers aren't enough by themselves."""
     words = _found(query, text)
     naming = [(word, found) for word, found in words
-              if word not in BRANDS and not re.fullmatch(r"\d{1,2}|\dx\d\d", word)]
+              if word not in BRANDS | COMMON_WORDS and not re.fullmatch(r"\d{1,2}|\dx\d\d", word)]
     if not naming:  # e.g. "Marshall 4x12": then all of it has to be there
         return bool(words) and all(found for _, found in words)
     numbers = [found for word, found in naming if _weight(word) == 2]
@@ -261,7 +262,8 @@ def _gain_fit(text, gain):
 
 def _gain_setting(text):
     """A knob position as 0 to 1: "gain 7", "gain 70%", "gain 3 o'clock". None if there isn't one."""
-    found = re.search(r"(?<![a-z])(gain|g)[\s_:=-]*(\d+(?:\.\d+)?)\s*(%|o.?clock)?", text.lower())
+    text = re.sub(r"hi(gh)?[\s_-]*gain", " ", text.lower())  # "High Gain 2" is the second capture, not a setting
+    found = re.search(r"(?<![a-z])(gain|g)[\s_:=-]*(\d+(?:\.\d+)?)\s*(%|o.?clock)?", text)
     if not found:
         return None
     word, value, unit = found[1], float(found[2]), found[3]
@@ -274,7 +276,7 @@ def _gain_setting(text):
 
 def _boost(text):
     """True = says it's boosted, False = says it isn't ("no boost"), None = doesn't say."""
-    words = f" {' '.join(_words(text))} "
+    words = f" {' '.join(_words(text))} ".replace(" top boost ", " ")  # a channel on Vox amps, not a pedal
     rest = re.sub(r" (no|non|not|without) (ts\d+ )?(tube screamer|\w+)(?= )", "", words)
     if _mentions(rest, BOOST_WORDS):
         return True

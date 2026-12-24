@@ -183,7 +183,8 @@ class MatchTests(unittest.TestCase):
             ("Marshall Plexi", "Marshall JCM800", False), ("Orange Rockerverb", "Orange Tiny Terror", False),
             ("Mesa Boogie Dual Rectifier", "Mesa Boogie Mark V", False), ("Ampeg SVT", "Ampeg B15", False),
             ("Marshall 4x12", "Fender 4x12 Jensen", False), ("Marshall 4x12", "Marshall 4×12 G12M", True),
-            ("JCM 900", "JCM 800", False), ("Marshall JCM800 2203", "JCM800", True),
+            ("JCM 900", "JCM 800", False), ("Fender Deluxe Reverb", "Fender Twin Reverb", False),
+            ("Marshall JCM800 2203", "JCM800", True),
             ("Mesa Dual Rectifier", "Dual Rec", True), ("Rat 2", "ProCo RAT", True),
             ("Ibanez TS808 Tube Screamer", "TS808", True), ("Tube Screamer", "TS-9", True), ("!!", "anything", False),
         ]:
@@ -192,12 +193,14 @@ class MatchTests(unittest.TestCase):
 
     def test_boost(self):
         for text, expected in [("5150 + TS-808", True), ("Lead TS9", True), ("Lead SD-1", True), ("Lead", None),
-                               ("5150 (no boost)", False), ("no TS9", False), ("Lead unboosted", False)]:
+                               ("5150 (no boost)", False), ("no TS9", False), ("Vox AC30 Top Boost", None),
+                               ("Lead unboosted", False)]:
             with self.subTest(text):
                 self.assertEqual(_boost(text), expected)
 
     def test_gain_setting(self):
-        for text, expected in [("Gain 7", 0.7), ("G7", 0.7), ("gain 10%", 0.1), ("Gain 100", 1), ("G12M", None),
+        for text, expected in [("Gain 7", 0.7), ("G7", 0.7), ("gain 10%", 0.1), ("Gain 100", 1), ("G12M", None), ("High Gain 2", None),
+                               ("Hi-Gain 3", None),
                                ("Gain 9 o'clock", 0.2), ("gain 3 o'clock", 0.8), ("Lead", None)]:
             with self.subTest(text):
                 self.assertEqual(_gain_setting(text), expected)
