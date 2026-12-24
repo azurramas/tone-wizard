@@ -3,6 +3,7 @@
 Tone Wizard: describe a guitar/bass tone, get 3 playable rigs built from real NAM captures on
 TONE3000. Open-source fork of the TONE3000 plugin. Plan and scope live in `PLAN.md` — read it
 before starting any task. This file holds the rules that apply in every session.
+`STATUS.md` says where we are and what's next: read it first, update it at the end of each task.
 
 ## Repo facts
 
