@@ -10,7 +10,7 @@ small modules with its MIT notice, rather than vendor or depend on the whole scr
 
 | Part | Decision |
 |---|---|
-| OAuth sign-in (PKCE, localhost callback, refresh) | Adapt |
+| OAuth sign-in (PKCE, localhost callback, refresh) | Written ourselves in task 2, following the plugin's `OAuth.cpp` |
 | Binary preset writer and reader | Adapt; test the reader on `resources/factory-presets` |
 | Search and model listing | Write our own; use its parameters as reference |
 | Preferences, templates, installers, packaging | Skip |
@@ -29,7 +29,7 @@ Don't copy these behaviours:
 From https://www.tone3000.com/api and https://www.tone3000.com/api/terms, read 2026-12-24.
 
 - Limit: 100 requests/minute by default. Search is "heavily rate-limited", with no number given.
-  429 and Retry-After behaviour isn't documented. Measure in task 2.
+  429 and Retry-After behaviour isn't documented, and normal replies carry no rate-limit headers.
 - Search: `GET /api/v1/tones/search`, `page_size` max 25. Filters include `gears`, `tags`, `makes`,
   `format`, `architecture`, `verified`. Sort: `best-match`, `trending`, `newest`, `oldest`,
   `downloads-all-time`.
@@ -38,6 +38,24 @@ From https://www.tone3000.com/api and https://www.tone3000.com/api/terms, read 2
   public release needs TONE3000's OK (PLAN.md §14).
 - Models: download only when the user asks. Don't cache or bundle the catalog. Keep creator names.
 - The API docs and terms say nothing about sending tone data to an LLM.
+
+### Search test (task 2, 2026-12-24)
+
+- **Search works** with the community publishable key and the author's account: two searches, both
+  status 200 in about 0.5 s. We still don't know the search limit, so the client backs off on 429.
+- Fields per tone: `id`, `title`, `description`, `tags`, `makes`, `gear`, `format`, `license`, `url`,
+  `user`, `images`, `models_count`, `a1_models_count`, `a2_models_count`, `custom_models_count`,
+  `irs_count`, `downloads_count`, `favorites_count`, `is_favorite`, `user_id`, and
+  `created_at`/`updated_at`/`published_at`.
+
+For the resolver (task 4):
+
+- `makes` and `tags` are often empty, even on good matches. Match on the title too, and don't
+  require tags.
+- `best-match` isn't sorted by popularity. Use `downloads_count` as one ranking signal.
+- An amp capture can already include a boost pedal (tags like `boosted`, `ts808-boost`). Don't add a
+  drive in front of those.
+- Cab packs can be huge (one had 208 IRs), so picking a model by name matters most there.
 
 ## Model choice (gap in the plan)
 
