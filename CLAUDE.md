@@ -29,6 +29,10 @@ before starting any task. This file holds the rules that apply in every session.
 
 The author reviews every change and wants small, easy-to-understand diffs.
 
+Exception for the Python prototype (`prototype/`, Phase 1): the author reviews the schemas, the AI prompts
+and the results, and skims the rest. The reviewer agent still checks every code change; point out anything
+that affects the author's account, money or files. The author still approves every commit.
+
 - **Never commit or push on your own.** Do the work, then stop and hand it over for review.
 - **One small task at a time.** If it grows beyond one concern, stop and propose a split first.
 - **After each task, give a review summary**: what changed and why, files grouped by purpose,
