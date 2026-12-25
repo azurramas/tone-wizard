@@ -94,8 +94,14 @@ class SearchTests(unittest.TestCase):
             client.models(2)  # retries count too
         self.assertEqual(len(send.requests), 2)
 
-    def test_blocked_and_offline_are_not_retried(self):
-        for status, message in [(403, "blocked"), (0, "online"), (500, "status 500")]:
+    def test_dropped_connection_is_retried(self):
+        self.assertEqual(self.search(reply(0), reply(body={"total": 3}))["total"], 3)
+        with self.assertRaisesRegex(T3kError, "online"):
+            self.search(reply(0), reply(0), reply(0))
+        self.assertEqual(self.waits, [2, 4])
+
+    def test_blocked_is_not_retried(self):
+        for status, message in [(403, "blocked"), (500, "status 500")]:
             with self.assertRaisesRegex(T3kError, message):
                 self.search(reply(status))
             self.assertEqual(len(self.send.requests), 1)

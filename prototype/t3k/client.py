@@ -53,6 +53,10 @@ class Client:
             if response.status == 401 and not refreshed:
                 refreshed = True
                 token = self._login.access_token(force_refresh=True)
+            elif response.status == 0 and attempt < MAX_ATTEMPTS:  # often just a hiccup
+                print("Lost the connection to TONE3000. Trying again...", file=sys.stderr)
+                self._sleep(2 * attempt)
+                attempt += 1
             elif response.status == 429 and attempt < MAX_ATTEMPTS:
                 seconds = _wait_seconds(response, attempt)
                 print(f"TONE3000 asked us to slow down. Waiting {seconds:.0f} s...", file=sys.stderr)
