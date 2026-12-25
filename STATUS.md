@@ -3,14 +3,13 @@
 Where we are, for picking up in a new session. `PLAN.md` holds the plan; this file only tracks it.
 Update it at the end of each task. Keep it under a page: replace old text, don't append a log.
 
-**Now:** Phase 1.5 (studying the plugin's code) is done. Findings and decisions: `docs/wizard-architecture.md`.
-Phase 1, the Python prototype, works: a prompt gives 3 rigs as plugin presets.
-**Next:** Phase 2, task 1: build the unchanged plugin. Wait for the author's OK to start, and to install CMake
-and Ninja.
+**Now:** Phase 2. The unchanged plugin builds on the author's Mac; how, and what doesn't work yet:
+`docs/wizard-architecture.md`, "Building on the author's Mac".
+**Next:** the author reviews the first build.
 
 | # | Phase 2 task (details: `PLAN.md` §9) | State |
 |---|---|---|
-| 1 | First build | next |
+| 1 | First build | in review: `1-first-build` |
 | 2 | Own identity, next to the official plugin | |
 | 3 | Rig to chain | |
 | 4 | Rig preview: hear, apply, cancel | |
@@ -29,6 +28,7 @@ Phase 3 adds the effects: reverb, delay, chorus, compressor.
 
 - Agents for Phase 2: keep lead + reviewer, and add a designer at task 9?
 - Task 5 needs a few seconds of dry guitar and bass.
+- Please update the Command Line Tools before task 10: the UI's test app doesn't compile with the current ones.
 
 **Good to know**
 

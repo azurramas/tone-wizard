@@ -1,6 +1,6 @@
 # How the plugin works, and where Tone Wizard fits
 
-Result of Phase 1.5 (2026-12-26). Read from the code; nothing was built or run yet. Points marked
+Result of Phase 1.5 (2026-12-26). Read from the code, before anything was built. Points marked
 _(guess)_ still have to be tried. Function names are given instead of line numbers, because upstream
 merges move the lines.
 
@@ -147,9 +147,30 @@ allocation on the audio thread. The movable effect block is a good idea, and we 
 New files have to be listed in `plugin/CMakeLists.txt`, `plugin/ui/NativeUi.cmake` and `test/CMakeLists.txt`.
 Expect merge conflicts mostly in `Processor.h`, `PluginRoot.cpp` and, once we add effects, `processLane`.
 
-## Before the first build
+## Building on the author's Mac
 
-- CMake and Ninja aren't installed on the author's Mac, and it has only Apple's Command Line Tools. The
-  README asks for Xcode. Try without it first _(guess: enough for the standalone app and VST3)_.
-- `.env` has no `T3K_PUBLISHABLE_KEY`, so sign-in would fail. Copy the public one from `.env.example`.
-- UI work can be tested without the audio engine: `plugin/ui/testbed`.
+Tried on 2026-12-26: Apple M-series, macOS 26, Apple clang 14.0.3 and the macOS 13.3 SDK (Command Line Tools only,
+no Xcode), CMake 4.5.2 and Ninja 1.13.2 from Homebrew.
+
+```sh
+export T3K_PUBLISHABLE_KEY=...   # the public one, from .env.example
+cmake -B build -S . -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target TONE3000_Standalone   # about 80 s the first time
+cmake --build build --target DspTests              # about 60 s
+```
+
+- Keep the key set while building, or put it in `.env`. CMake runs itself again when its files change, and without
+  the key the new build can't sign in.
+- **Works:** the standalone app and `DspTests` compile without changes, and Xcode isn't needed for them. The app
+  hasn't been opened yet. 109 of the 376 tests ran, and all passed, as did `EqPinchTests`. The rest were skipped,
+  see below.
+- **Doesn't compile: `UiTestbed`**, the UI's test app. It's a separate project (`plugin/ui/README.md`). A
+  lambda in `SelfTests.cpp` captures a structured binding, which this compiler doesn't support yet (LLVM does since
+  version 16). The panel (task 10) needs this app, so update the Command Line Tools before then.
+- **Don't open this build or run all its tests before task 2.** Creating a `TONE3000Processor`, as the app and most
+  `DspTests` do, writes to TONE3000's log, may repair its data folder, and deletes locally loaded model files there
+  that haven't been used for a week (`cleanLocalModelStash`). These tests don't create one:
+
+  ```sh
+  build/test/DspTests_artefacts/Release/DspTests --gtest_filter='ChainOversampler*:IrConvolution*:MergeMixer*:ModelUrlAuth*:NamA2Engine*:NamEngine*:*/NamEngineTest*:PresetBackup*:PresetFile*:PresetManager*:RtWorkerPool*:SpreadTest*:StereoOffset*:TunerDetector*'
+  ```
