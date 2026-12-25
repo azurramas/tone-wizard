@@ -35,7 +35,7 @@ class FakeCatalog:
 
     def search(self, query, gear, limit):
         self.requests.append((query, gear))
-        return {"data": [t for t in self.tones if t["gear"] == gear and match(query, t["title"]) > 0]}
+        return {"data": [t for t in self.tones if t["gear"] == gear and match(query, " ".join([t["title"], *(item["name"] for item in t["tags"] + t["makes"])])) > 0]}
 
     def models(self, tone_id):
         self.requests.append(tone_id)
@@ -113,7 +113,28 @@ class ResolverTests(unittest.TestCase):
     def test_later_searches_are_fallbacks(self):
         evh = tone(7, "EVH 5150", "amp")
         self.first["amp"]["search"] = ["Soldano SLO", "EVH 5150"]
-        self.assertEqual(picks(self.resolve_first(evh, *CATALOG[3:]))["amp"], 7)
+        chain = self.resolve_first(evh, *CATALOG[3:])
+        self.assertEqual(picks(chain)["amp"], 7)
+        self.assertIn("The amp used here is: EVH 5150.", chain["why"])
+
+    def test_title_beats_other_gear_in_the_recording(self):
+        self.first["amp"]["search"] = ["Aguilar"]
+        other = tone(7, "Darkglass Harmonic Booster", "amp", downloads=1000, tags=["Aguilar DB 751", "high gain"])
+        real = tone(8, "Aguilar Tone Hammer 500", "amp", tags=["nam"])
+        chain = self.resolve_first(other, real, *CATALOG[3:])
+        self.assertEqual((picks(chain)["amp"], chain["why"]), (8, self.first["why"]))
+        self.assertIn("used here is: Darkglass", self.resolve_first(other, *CATALOG[3:])["why"])
+
+    def test_right_amp_named_only_in_makes(self):
+        self.first["amp"]["search"] = ["Mesa Boogie Mark V"]
+        right = tone(7, "JP lead tones", "amp", downloads=20000, tags=["high gain"])
+        right["makes"] = [{"name": "Mesa Boogie Mark V"}]
+        wrong = tone(8, "Mesa Boogie Mark IV", "amp", downloads=1000, tags=["high gain"])
+        self.assertEqual(picks(self.resolve_first(wrong, right, *CATALOG[3:]))["amp"], 7)
+
+    def test_long_request_is_shortened_in_the_name(self):
+        self.tone["target"]["reference"] = "David Gilmour lead guitar tone with sustaining fuzz and analog delay"
+        self.assertEqual(self.resolve_first()["name"], "David Gilmour lead guitar tone with... (faithful)")
 
     def test_popular_but_wrong_amp_loses(self):
         wrong = tone(7, "Peavey Classic 30", "amp", downloads=10**6)

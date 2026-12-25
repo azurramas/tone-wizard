@@ -7,6 +7,7 @@
 
 import math
 import re
+import textwrap
 from dataclasses import dataclass
 
 from t3k.http import T3kError
@@ -18,6 +19,7 @@ BEFORE_AMP = ["gate", "comp"]
 AFTER_CAB = ["eq", "chorus", "delay", "reverb"]
 
 SEARCH_LIMIT = 25  # one full page: the same single request as a shorter one
+MAX_NAME = 40  # of the request, in a chain's name; the plugin's preset list is narrow
 TONES_TO_TRY = 3  # when a tone turns out to hold no usable models
 
 GAIN = {"clean": 0.1, "low": 0.3, "medium": 0.5, "medium-high": 0.7, "high": 0.9}
@@ -92,6 +94,8 @@ class _Resolver:
         self.used_amps.add(amp.tone["id"])
         if amp.substitute:
             notes.append(f"No {candidate['amp']['search'][0]} capture found, so this uses the closest kind of amp.")
+        elif not is_good_match(candidate["amp"]["search"][0], amp.tone.get("title") or ""):
+            notes.append(f"The amp used here is: {amp.source['title']}.")  # `why` may promise the first choice
         if cab and cab.substitute and "cab" in candidate:
             notes.append(f"No {candidate['cab']['search'][0]} cab found, so this uses a common one.")
         if cab is None and "cab" in candidate:
@@ -107,7 +111,7 @@ class _Resolver:
         blocks += _effects(candidate, AFTER_CAB)
         return {
             "schema_version": 1,
-            "name": f"{self.target['reference']} ({candidate['style'].replace('_', ' ')})",
+            "name": f"{textwrap.shorten(self.target['reference'], MAX_NAME, placeholder='...')} ({candidate['style'].replace('_', ' ')})",
             "why": " ".join([candidate["why"], *notes]),
             "instrument": self.target["instrument"],
             "blocks": blocks,
@@ -193,7 +197,8 @@ class _Resolver:
     def tone_score(self, tone, query, gain):
         about = _about(tone)
         popularity = min(math.log10((tone.get("downloads_count") or 0) + 1) / 5, 1)  # 100,000 downloads = 1
-        score = 3 * match(query, about) + 0.5 * popularity
+        # A bonus for the title, which says what it is. Makes and tags can also list other gear used in the recording.
+        score = 3 * match(query, about) + match(query, tone.get("title") or "") + 0.5 * popularity
         if gain:
             score += _gain_fit(about, gain)
         if _mentions(about, ["bass"]) != self.bass:
