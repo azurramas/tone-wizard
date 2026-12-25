@@ -36,6 +36,6 @@ Phase 3 adds the effects: reverb, delay, chorus, compressor.
 - Get 3 rigs: `cd prototype && .venv/bin/python tone_prompt.py "karnivool rhythm"` (needs `GEMINI_API_KEY`
   in `.env`; results go to `prototype/out/`, which git ignores). `--install` adds them to the plugin. The AI's instructions: `prompts/system.md`.
 - Try a search: `python3.12 prototype/search.py "5150" --gear amp`. Tests: `cd prototype && .venv/bin/python -m unittest`.
-- Reviewed changes are committed straight to `main`; branches only for risky work.
+- Work happens on stacked local branches, reviewed one by one before going into `main` (`CLAUDE.md`).
 - Python: Homebrew's `python3.12` (the default `python3` is 3.10). Setup, in `prototype/`:
   `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`.

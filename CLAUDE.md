@@ -33,7 +33,8 @@ Exception for the Python prototype (`prototype/`, Phase 1): the author reviews t
 and the results, and skims the rest. The reviewer agent still checks every code change; point out anything
 that affects the author's account, money or files. The author still approves every commit.
 
-- **Never commit or push on your own.** Do the work, then stop and hand it over for review.
+- **Never commit to `main` or push on your own.** Local work branches are the exception, see "Stacked
+  branches" below.
 - **One small task at a time.** If it grows beyond one concern, stop and propose a split first.
 - **After each task, give a review summary**: what changed and why, files grouped by purpose,
   risky spots worth a closer look, how you tested it, what you deliberately left out. Explain
@@ -49,6 +50,26 @@ that affects the author's account, money or files. The author still approves eve
 - Never mix refactors/renames/formatting with behavior changes. No drive-by reformatting.
 - Keep edits to upstream TONE3000 files minimal; put new code in our own files/folders.
 - Dependency/submodule bumps, generated files and big fixtures go in separate, labelled commits.
+
+### Stacked branches (from Phase 2)
+
+Lets work continue, also overnight, while the author reviews one small change at a time, locally.
+
+- The main session may commit to local work branches without asking. Name them by order: `1-first-build`.
+- **At most 3 branches wait for review.** After that, only research: no new code.
+- One idea per branch, within the size limits above. Each branch builds and passes its tests on its own.
+- Stack a branch on another only if it needs it. Otherwise start it from `main`.
+- Stop and ask instead of building on an open question or a matter of taste.
+- Hand over each branch, bottom one first, with a review summary, how to try it, and the command to see only
+  its changes (`git diff <branch below>...<branch>`).
+- The author approves each branch before it goes into `main`. Changes to a lower branch are carried up into
+  the ones above, and those are tested again.
+
+### Teach along the way
+
+The author is an engineer who wants to get to know C++ and audio programming. In review summaries, point out
+what's interesting in that change: C++ idioms, patterns, threads and real-time audio, or how something works
+under the hood. Skip programming basics, and keep it to one or two topics per branch, with `file:line`.
 
 ## Engineering rules
 
