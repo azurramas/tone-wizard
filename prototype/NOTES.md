@@ -11,7 +11,7 @@ small modules with its MIT notice, rather than vendor or depend on the whole scr
 | Part | Decision |
 |---|---|
 | OAuth sign-in (PKCE, localhost callback, refresh) | Written ourselves in task 2, following the plugin's `OAuth.cpp` |
-| Binary preset writer and reader | Adapt; test the reader on `resources/factory-presets` |
+| Binary preset writer and reader | Written ourselves in task 6 from `PresetFile.h` and the factory presets |
 | Search and model listing | Write our own; use its parameters as reference |
 | Preferences, templates, installers, packaging | Skip |
 | Rig memory (80 artists) | Skip for now: no Karnivool, Jamiroquai, Nile Rodgers or Motown |
@@ -87,15 +87,21 @@ Listing models (works for amps, pedals and cab IRs, tested 2026-12-24):
 
 ## Presets
 
-- The plugin still reads the older format PresetBuilder writes, and converts it (`PresetFile.h`,
-  `ChainSnapshotMigration.h`).
+- We write the plugin's current format (`T3KH`), which the installed 0.0.12 also uses. Our writer rebuilds
+  the factory presets byte for byte.
+- The plugin's Save overwrites the preset with the same name *inside* the file, whatever the filename. So
+  `--install` gives every preset a name that isn't used yet.
+- Params missing from a preset get the plugin's defaults, so we only write the gate and output level.
 - Models don't have to be embedded. If they're missing, the plugin downloads them when the preset is
   loaded, if the user is signed in there (`queueActiveModelLoad`, `ProcessorHistory.cpp`). Untested.
 - Decided: write all 3 options without models, so each downloads only when the author opens it.
-  Test this in task 6. Fallback: write only the picked option, with its models embedded.
-- The plugin lowers short cab IRs by 18 dB. PresetBuilder adds 7.7 dB back; check by ear in task 6.
+  Works in the plugin (author's listen, 2026-12-25). Fallback: write only the picked option, with its models embedded.
+- The plugin lowers cab IRs by 18 dB. We add 8 dB back, like the factory presets do (PresetBuilder adds
+  7.7). By ear, some blocks are still much louder than others when switching. The author finds it easy to
+  adjust, so we leave it.
 - One plugin EQ can't do a low cut and a low shelf together, nor a high cut and a high shelf
-  (`BlockEq.cpp`). Our `eq` allows both, so the preset writer (task 6) must use the EQs of two blocks,
-  or drop one and say so.
+  (`BlockEq.cpp`). Our `eq` allows both, so the cuts go on the amp's EQ and the rest on the cab's. Without
+  a cab, the shelf is dropped with a note.
+- Our compressor, chorus, delay and reverb aren't in the plugin: left out with a note until Phase 2.
 - Whatever opens a chain's `local` files must check that the path stays inside the library folder.
   The schema doesn't.
