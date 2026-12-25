@@ -48,8 +48,9 @@ class Pick:
 
 
 def resolve(descriptor, catalog):
-    """Returns (chains, warnings). An option without any usable amp is left out, with a warning.
-    If TONE3000 fails halfway, the finished options are kept."""
+    """Returns (chains, captures, warnings). An option without any usable amp is left out, with a warning.
+    If TONE3000 fails halfway, the finished options are kept. `captures` has the TONE3000 data of each picked model,
+    by model ID, for writing presets."""
     return _Resolver(descriptor["target"], catalog).run(descriptor["candidates"])
 
 
@@ -58,6 +59,7 @@ class _Resolver:
         self.target = target
         self.bass = target["instrument"] == "bass"
         self.catalog = catalog
+        self.captures = {}
         self.used_amps = set()  # tone IDs, so the options don't share an amp
         # Options often share a pedal or cab: ask once. Lives for one request only (API terms: no stored results).
         self.searches, self.model_lists = {}, {}
@@ -78,7 +80,7 @@ class _Resolver:
             chain, fixes = check_chain(chain)
             chains.append(chain)
             warnings += [f"{candidate['style']}: {fix}" for fix in fixes]
-        return chains, warnings
+        return chains, self.captures, warnings
 
     def chain(self, candidate):
         amp, cab = self.amp_and_cab(candidate)
@@ -98,10 +100,10 @@ class _Resolver:
         blocks = _effects(candidate, BEFORE_AMP)
         drive = self.drive(candidate, amp, notes)
         if drive:
-            blocks.append(_capture("nam", drive, role="drive"))
-        blocks.append(_capture("nam", amp, role="amp"))
+            blocks.append(self.capture("nam", drive, role="drive"))
+        blocks.append(self.capture("nam", amp, role="amp"))
         if cab:
-            blocks.append(_capture("ir", cab))
+            blocks.append(self.capture("ir", cab))
         blocks += _effects(candidate, AFTER_CAB)
         return {
             "schema_version": 1,
@@ -110,6 +112,10 @@ class _Resolver:
             "instrument": self.target["instrument"],
             "blocks": blocks,
         }
+
+    def capture(self, kind, pick, **extra):
+        self.captures[pick.model["id"]] = {**pick.tone, "models": [pick.model]}  # the shape the plugin stores
+        return {"type": kind, "enabled": True, **extra, "source": pick.source, "params": {}}  # check_chain adds params
 
     def amp_and_cab(self, candidate):
         """An amp plus a cab, or one capture of both (cab is None). The AI's preference goes first, unless
@@ -300,10 +306,6 @@ def _boosted(tone, model, models):
     if any(_boost(m.get("name") or "") for m in models):
         return False  # the pack names its boosted models, and this isn't one
     return _boost(_about(tone)) is True
-
-
-def _capture(kind, pick, **extra):
-    return {"type": kind, "enabled": True, **extra, "source": pick.source, "params": {}}  # check_chain adds params
 
 
 def _effects(candidate, order):

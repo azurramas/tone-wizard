@@ -1,10 +1,12 @@
 """Describe a tone, get 3 rigs built from real TONE3000 captures.
 
     .venv/bin/python tone_prompt.py "karnivool rhythm"
+    .venv/bin/python tone_prompt.py --install "karnivool rhythm"     # also add them to the TONE3000 plugin
     .venv/bin/python tone_prompt.py --resolve-only out/karnivool-rhythm.tone.json     # no AI call
 
 Needs GEMINI_API_KEY in .env at the top of the repo. The first run opens your browser to sign in to TONE3000.
-Writes the AI's descriptor and the chains to out/. No captures are downloaded.
+Writes the AI's descriptor, the chains and a preset for each to out/. No captures are downloaded: the plugin does that
+when you open a preset, so be signed in there.
 """
 
 import argparse
@@ -20,6 +22,7 @@ from t3k.http import T3kError
 from wizard.describe import describe
 from wizard.formats import FormatError, check_descriptor
 from wizard.gemini import DEFAULT_MODEL, AiError, Gemini
+from wizard.preset import build_preset, free_name, install, plugin_folder
 from wizard.resolver import resolve
 
 HERE = Path(__file__).resolve().parent
@@ -33,9 +36,14 @@ def main():
     parser.add_argument("prompt", nargs="?", help='e.g. "karnivool rhythm"')
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Gemini model (default {DEFAULT_MODEL})")
     parser.add_argument("--resolve-only", type=Path, metavar="FILE", help="reuse a .tone.json, without the AI")
+    parser.add_argument("--install", action="store_true", help="add the presets to the TONE3000 plugin")
     args = parser.parse_args()
     if bool(args.prompt) == bool(args.resolve_only):
         parser.error("give either a prompt or --resolve-only")
+
+    folder = plugin_folder() if args.install else None
+    if args.install and not folder:
+        sys.exit("The TONE3000 plugin's preset folder wasn't found. Open the plugin once first.")
 
     if args.resolve_only:
         name = args.resolve_only.name.removesuffix(".json").removesuffix(".tone")
@@ -49,13 +57,22 @@ def main():
         write(OUT / f"{name}.tone.json", descriptor)  # before searching, so a failed search can be repeated for free
 
     client = Client(Login(publishable_key()), max_requests=MAX_REQUESTS)
-    chains, more_warnings = resolve(descriptor, client)
-    for old in OUT.glob(f"{name}.[abc].chain.json"):  # an earlier run may have had more options
-        old.unlink()
+    chains, captures, more_warnings = resolve(descriptor, client)
+    for letter in "abc":  # an earlier run may have had more options
+        for kind in ("chain.json", "t3kpreset"):
+            (OUT / f"{name}.{letter}.{kind}").unlink(missing_ok=True)
     print("Powered by TONE3000 (https://www.tone3000.com)\n")
     for letter, chain in zip("abc", chains):
         write(OUT / f"{name}.{letter}.chain.json", chain)
-        print(show(letter.upper(), chain) + "\n")
+        title = free_name(folder, chain["name"]) if folder else chain["name"]
+        preset, notes = build_preset({**chain, "name": title}, captures)
+        (OUT / f"{name}.{letter}.t3kpreset").write_bytes(preset)
+        print(show(letter.upper(), chain))
+        for note in notes:
+            print(f"   preset: {note}")
+        if folder:
+            print(f"   installed as {install(folder, title, preset).stem}")
+        print()
     for warning in warnings + more_warnings:
         print(f"Note: {printable(warning)}")
     print(f"{len(client.log)} TONE3000 requests. Files: {OUT}/{name}.*")

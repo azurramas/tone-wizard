@@ -64,7 +64,7 @@ class ResolverTests(unittest.TestCase):
 
     def resolve(self, *tones):
         self.catalog = FakeCatalog(tones or CATALOG)
-        chains, self.warnings = resolve(self.tone, self.catalog)
+        chains, self.captures, self.warnings = resolve(self.tone, self.catalog)
         return chains
 
     def resolve_first(self, *tones):
@@ -86,6 +86,7 @@ class ResolverTests(unittest.TestCase):
         for chain in chains:
             self.assertEqual(check_chain(chain), (chain, []))
         self.assertEqual(self.warnings, [])
+        self.assertEqual(self.captures[102]["models"], [{"id": 102, "name": "Lead gain 7"}])
         self.assertEqual(self.tone, before)
 
     def test_nothing_is_requested_twice(self):
@@ -177,7 +178,7 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(picks(self.resolve_first(*rows))["amp"], 8)
 
     def test_finished_options_survive_a_failure(self):
-        chains, warnings = resolve(self.tone, FailingCatalog(CATALOG, after=8))
+        chains, _, warnings = resolve(self.tone, FailingCatalog(CATALOG, after=8))
         self.assertEqual((len(chains), warnings), (1, ["modern_tight: not finished. limit"]))
 
     def test_failure_before_the_first_option_is_raised(self):
