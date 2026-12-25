@@ -102,10 +102,10 @@ Listing models (works for amps, pedals and cab IRs, tested 2026-12-24):
 - Levels: the plugin evens out amps and pedals by their stated loudness, but cabs only roughly, and it never
   raises a quiet cab file. With bass, some rigs are barely audible; some guitar rigs go over 0 dB. We can't
   measure this in Python without downloading every option's captures, which the API terms don't allow
-  before the user asks. The place to match levels is the plugin, after the download (Phase 2 or 3).
+  before the user asks. The place to match levels is the plugin, after the download (Phase 2).
 - One plugin EQ can't do a low cut and a low shelf together, nor a high cut and a high shelf
   (`BlockEq.cpp`). Our `eq` allows both, so the cuts go on the amp's EQ and the rest on the cab's. Without
   a cab, the shelf is dropped with a note.
-- Our compressor, chorus, delay and reverb aren't in the plugin: left out with a note until Phase 2.
+- Our compressor, chorus, delay and reverb aren't in the plugin: left out with a note until Phase 3.
 - Whatever opens a chain's `local` files must check that the path stays inside the library folder.
   The schema doesn't.

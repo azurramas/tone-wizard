@@ -3,24 +3,32 @@
 Where we are, for picking up in a new session. `PLAN.md` holds the plan; this file only tracks it.
 Update it at the end of each task. Keep it under a page: replace old text, don't append a log.
 
-**Now:** Phase 1 (Python prototype) is done. A prompt gives 3 rigs as plugin presets, and the author likes them.
-The Claude provider, the model comparison and task 8 were skipped: not needed for now.
-**Next:** Phase 1.5, study the plugin's code and plan the effects, level matching and AI panel. Wait for the
-author's OK to start.
+**Now:** Phase 1.5 (studying the plugin's code) is done. Findings and decisions: `docs/wizard-architecture.md`.
+Phase 1, the Python prototype, works: a prompt gives 3 rigs as plugin presets.
+**Next:** Phase 2, task 1: build the unchanged plugin. Wait for the author's OK to start, and to install CMake
+and Ninja.
 
-| # | Phase 1 task | State |
+| # | Phase 2 task (details: `PLAN.md` §9) | State |
 |---|---|---|
-| 0 | Setup and Kickoff | done |
-| 1 | Read PresetBuilder | done |
-| 2 | Spike: sign-in + one search | done |
-| 3 | Schemas + validation tests | done |
-| 4 | Resolver (offline) | done |
-| 5 | Gemini provider, first full run | done |
-| 6 | Preset writing, first listen | done |
-| 7 | Check five new kinds of prompt (Claude and comparison skipped) | done |
-| 8 | Recipes / rerank, if needed | skipped |
+| 1 | First build | next |
+| 2 | Own identity, next to the official plugin | |
+| 3 | Rig to chain | |
+| 4 | Rig preview: hear, apply, cancel | |
+| 5 | Level matching | |
+| 6 | Descriptor and resolver in C++ | |
+| 7 | Catalog limits | |
+| 8 | Gemini and the key | |
+| 9 | Panel design | |
+| 10 | Panel | |
+| 11 | Connect it all | |
+| 12 | Refinement | |
 
-**Open questions for the author:** none.
+Phase 3 adds the effects: reverb, delay, chorus, compressor.
+
+**Open questions for the author**
+
+- Agents for Phase 2: keep lead + reviewer, and add a designer at task 9?
+- Task 5 needs a few seconds of dry guitar and bass.
 
 **Good to know**
 

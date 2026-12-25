@@ -67,7 +67,7 @@ enjoys building it, uses it to get tones faster, and others can use/fork it if t
   from `tone-3000/tone3000-plugin` (MIT — keep its copyright notice in borrowed files),
   Eigen (MPL2), JUCE (AGPLv3 or JUCE's own licence).
 - `.gitignore` must include `.env`, `.env.local`, build dirs, and the user cache dir.
-- **Secrets**: LLM API keys live only in `.env` (dev) or the user settings file (runtime),
+- **Secrets**: LLM API keys live only in `.env` (dev) or the macOS Keychain (runtime),
   never in the repo. The TONE3000 _publishable_ key (OAuth client_id) is safe to commit;
   a TONE3000 _secret_ key must never be used in client code.
 - Provide `.env.example` with placeholder names only.
@@ -343,7 +343,7 @@ add processor + one registry entry.
 - One interface: `generate(messages, tools) -> {tool_calls | final}`.
 - Gemini free tier is fine for development (note: free-tier prompts may be used by Google;
   paid tier and Claude API are not used for training by default). Show this note in Settings.
-- Provider + model + key selectable in Settings; keys stored in the user settings file.
+- Provider + model + key selectable in Settings; key stored in the macOS Keychain.
 
 ---
 
@@ -389,7 +389,7 @@ the main source from Phase 1 onward, not an add-on.
 
 **If forking (default):** implement the layout below as native JUCE components inside the existing
 editor (new AI panel + option cards; reuse its chain view as the pedalboard). The WebView text
-below applies only if Phase 1.5 picks a fresh project.
+below was for a fresh project and no longer applies. Where the panel goes: `docs/wizard-architecture.md`.
 
 **Fresh-project approach:** JUCE 8 WebView. The editor is a `juce::WebBrowserComponent` loading `ui/index.html`
 from embedded resources (no dev server in release builds; optional hot-reload dev server in debug).
@@ -443,9 +443,9 @@ Before any building, the main Claude Code session plans with the author and they
    - **Reviewer:** fresh-context review of the diff before the author sees it (correctness,
      real-time safety, readability, diff size, plan compliance). Never reviews its own code.
    - **Tester:** writes/runs unit tests and the eval-prompt runs; reports results.
-   - **Designer:** UI/UX for the AI panel and option cards (Phase 3 onward only).
+   - **Designer:** UI/UX for the AI panel and option cards (Phase 2 onward only).
      The main session proposes which roles are worth it **now** (suggested start: lead + developer +
-     reviewer; tester folded into developer until the eval suite exists; designer only in Phase 3),
+     reviewer; tester folded into developer until the eval suite exists; designer only in Phase 2),
      explains the trade-off (more agents = more tokens and more coordination), and waits for the
      author's decision. Revisit at each phase start.
 2. **Rules every agent follows:** everything in CLAUDE.md and §13 — no agent commits or pushes;
@@ -463,7 +463,7 @@ Before any building, the main Claude Code session plans with the author and they
 
 - **Agents for Phase 1:** lead (main session, also writes the code) + `reviewer`
   (`.claude/agents/reviewer.md`, read-only). Tester: reconsider at task 7. Developer: reconsider in
-  Phase 2. Designer: Phase 3. Revisit at each phase start.
+  Phase 2. Designer: Phase 2, for the panel. Revisit at each phase start.
 - **Agent models** (revisit with the agents):
 
   | Agent | Model |
@@ -486,10 +486,10 @@ Before any building, the main Claude Code session plans with the author and they
   6. Preset writing for all 3 options. Check that the plugin downloads the models. First listening check.
   7. Claude provider, eval prompts, side-by-side report.
   8. Recipes and LLM rerank, only if the report shows they're needed.
-- **Noted for Phase 1.5:** the fork already has a noise gate, block EQ, pitch shift and stereo
-  spread, so trim Phase 2 accordingly.
 
 ### Phase 0 — Skeleton & decisions (no audio quality work yet)
+
+> Written for a fresh project. The fork already covers most of it; what's left is Phase 2, tasks 1 and 2.
 
 - Repo layout (below), CMake + JUCE 8 + NAM core submodule building on macOS and Windows.
 - Empty plugin builds as VST3 + Standalone (+ AU on mac) and loads in a DAW.
@@ -533,7 +533,7 @@ options, refinement, tone profile, Gemini, descriptor/resolver design, time-base
   author opens it, which respects §7.1. If that fails in testing, write only the option the author
   picks, with models embedded. Adapts PresetBuilder's writer, so the author can load them
   in the TONE3000 plugin and actually hear them. Effects the plugin doesn't have yet (delay,
-  chorus, etc.) are listed as notes in the output until Phase 2 adds them.
+  chorus, etc.) are listed as notes in the output until Phase 3 adds them.
 - **Checking it without guitar gear** (the author is often away from gear):
   - _Automated:_ unit tests (resolver, schema validation, clamping), a `--dry-run` mode with recorded
     API responses so tests run without network, and the eval report (valid? real tones? 3 distinct
@@ -560,51 +560,54 @@ options, refinement, tone profile, Gemini, descriptor/resolver design, time-base
 - Quality check: author builds the same tones by hand for 5 prompts and compares blind
   (someone else switches). The AI chains should be a usable starting point most of the time.
 
-### Phase 1.5 — Study the fork (half a day of reading, no coding)
+### Phase 1.5 — Study the fork (done 2026-12-26)
 
-> **Decided: we fork `tone-3000/tone3000-plugin`** (repo `tone-wizard`). Option B (fresh
-> project) is no longer planned; the notes below stay for reference. This phase is now: read the
-> codebase, write a short architecture summary for the author, and adjust Phases 2/3 to fit it.
+Findings and decisions: [`docs/wizard-architecture.md`](docs/wizard-architecture.md). In short:
 
-- Read `tone-3000/tone3000-plugin` (MIT, JUCE): NAM playback, resampling, IR, chain model,
-  presets, OAuth, catalog search UI, how its UI is built (native JUCE vs WebView).
-- Option A — **Fork it (current default)** (keep MIT notices) and add: Chain JSON import/export
-  mapped onto its existing chain/preset model, an "effect" block type driven by
-  `schema/effects.json`, the AI panel + option cards. Saves most of Phase 2 and the
-  OAuth/download work for TONE3000. Start by reading `plugin/src/Processor.cpp`,
-  `ProcessorState.cpp`, `ProcessorPresets.cpp`, the chain/block classes in `plugin/include/`,
-  the chain views in `plugin/ui/`, and `plugin/docs/`.
-- Option A2 — fork **`Jamborinski/tone3000-plugin-effects`** instead if its added gate/EQ/tone
-  stack/spread code is solid and close to upstream (check how far behind upstream it is).
-- Option B — **Fresh project** (this plan as written), borrowing code where useful.
-- If forking: the JUCE licensing question follows the upstream setup (MIT code + JUCE); the
-  license is MIT, same as upstream (§2).
-  Phases 0 and 2 shrink to "build the fork on Win/mac + add missing effect blocks"; §8 UI is
-  implemented in native JUCE inside the existing editor.
-- Also open a GitHub discussion/issue asking the maintainers whether an optional AI layer
-  would be welcome upstream or better as a separate fork.
-- Also decide whether to cherry-pick anything from `Jamborinski/tone3000-plugin-effects`.
-- Record the architecture summary here and adjust Phases 2/3 accordingly.
+- We ship as a separate plugin next to the official one, and build the AI panel before the effects
+  (both the author's choice).
+- "Hear" previews a whole rig without touching undo or saves. Levels are matched after the download.
+- We copy no code from `Jamborinski/tone3000-plugin-effects`: parts of it have unclear or GPL origins.
+- Still open: asking TONE3000's maintainers whether they'd welcome an AI layer. The author decides
+  whether and when to post it.
 
-### Phase 2 — Audio engine
+### Phase 2 — AI inside the plugin (MVP complete)
 
-- All block types from §4 implemented as real-time-safe blocks.
-- ChainBuilder + atomic swap + crossfade. Load a chain JSON from disk via a temporary button.
-- Sample-rate handling for NAM, PDC, CPU meter.
-- ✅ Accept: loading Phase-1 chain JSONs sounds right, swapping chains while playing has no clicks or
-  dropouts, no allocations on the audio thread (verify with a debug allocator check or sanitizer).
+One reviewable change each, in this order. Split a task further if it passes the size limit in CLAUDE.md.
 
-### Phase 3 — AI inside the plugin (MVP complete)
+1. **First build.** Install CMake and Ninja (ask first). Build the unchanged plugin, run its tests, and
+   write down what works.
+2. **Own identity.** Name, plugin ID, data and log folders, install script. ✅ Both plugins show up in the DAW,
+   and the official one's presets and settings are untouched.
+3. **Rig to chain.** Chain JSON, checked → `ChainSnapshot` plus gate settings, ported from
+   `prototype/wizard/`. ✅ Same chain and gate as the Python version for the same JSON.
+4. **Rig preview.** Download, swap, Apply, Cancel, in the processor and with tests. ✅ No clicks, one undo
+   step per Apply, and saving during a preview stores the old rig.
+5. **Level matching.** Needs the author's dry guitar and bass recordings. ✅ The three options sound about
+   equally loud, and none goes over 0 dB with the test recording.
+6. **Descriptor and resolver.** Ported from Python, sharing its test files. Probably two changes.
+7. **Catalog limits.** Wait after a 429, retry dropped connections, stop at 30 requests.
+8. **Gemini and the key.** The AI call, and storing the key in the Keychain. No UI yet.
+9. **Panel design.** Mockup of the panel and its settings for the author to approve, before any UI code.
+10. **Panel.** Prompt box, status with cancel, three cards, and a settings section for the key. Tested in the UI testbed with fake data.
+11. **Connect it all.** Prompt → cards → hear → apply. Reopening the window restores the options.
+12. **Refinement.** "Less fizzy" changes the current rig.
 
-- Port the agent loop to C++ (`AiAgent` + Gemini/Claude providers), background thread, cancel support.
-- Web UI per §8: prompt box, 3 option cards with ▶ hear / Apply, pedalboard with knobs, settings
-  (provider, model, key, library path), presets save/load, undo.
-- TONE3000 global search wired into the plugin's AI agent (reuse the fork's OAuth/download code;
-  our search client from Phase 1 ported to C++). Models downloaded only when ▶ hear / Apply.
-- Refinement prompts operate on the current chain.
-- Chain JSON saved in plugin state (reopening the DAW project restores the tone).
-- ✅ Accept: author can say/type a prompt in the DAW, audition A/B/C live, apply one, tweak, refine
-  with "less fizzy", save, and reload the project with the tone intact.
+- ✅ Accept: in the DAW, the author types a prompt, hears A, B and C, applies one, tweaks it, refines it,
+  saves the project, and gets the same tone back after reopening it.
+- Claude as a second provider: later, when wanted (skipped in Phase 1).
+
+### Phase 3 — Effects
+
+Until this is done, rigs leave these effects out with a note, as in Phase 1.
+
+1. **Effect block**, with reverb as the first kind: sound, saving, undo, and its card in the chain view.
+   Probably two changes.
+2. **Delay.** 3. **Chorus.** 4. **Compressor.** One change each.
+5. **AI rigs use them**, and level matching includes them.
+
+- ✅ Accept: effects survive save, undo and reload; turning knobs makes no clicks; a test shows that the
+  audio thread allocates no memory; the official plugin's presets still load.
 
 ### Phase 4 — Quality of life
 
@@ -614,7 +617,7 @@ options, refinement, tone profile, Gemini, descriptor/resolver design, time-base
 
 ### Phase 5 — Public release readiness (only when the author wants to release)
 
-TONE3000 global search is already in the plugin from Phase 3 (via the fork's existing OAuth and
+TONE3000 global search is already in the plugin from Phase 2 (via the fork's existing OAuth and
 download code + our search client). This phase is about sharing it with others:
 
 - Send the §14 questions to TONE3000 and record the answers. Must be confirmed before release:
@@ -635,8 +638,7 @@ download code + our search client). This phase is about sharing it with others:
 **Fork layout:** upstream code stays where it is (`plugin/`, `libs/`, `test/`, etc.); touch it
 minimally. Our additions live in clearly separate places, e.g. `prototype/` (Python, Phase 1),
 `schema/`, `prompts/`, `recipes/`, and our C++ under a dedicated folder/namespace inside the
-plugin source (e.g. `plugin/src/wizard/`, `plugin/ui/wizard/`). Exact C++ locations are decided in
-Phase 1.5 after reading the code. The tree below was written for a fresh project and is only a
+plugin source: `plugin/src/wizard/` and `plugin/ui/wizard/`. The tree below was written for a fresh project and is only a
 guide to the _kinds_ of modules we add:
 
 ```
