@@ -5,13 +5,13 @@ Update it at the end of each task. Keep it under a page: replace old text, don't
 
 **Now:** Phase 2. The unchanged plugin builds on the author's Mac; how, and what doesn't work yet:
 `docs/wizard-architecture.md`, "Building on the author's Mac".
-**Next:** the author reviews the first build.
+**Next:** the author reviews the branches in the table, in order.
 
 | # | Phase 2 task (details: `PLAN.md` §9) | State |
 |---|---|---|
 | 1 | First build | in review: `1-first-build` |
-| 2 | Own identity, next to the official plugin | |
-| 3 | Rig to chain | |
+| 2 | Own identity, next to the official plugin | in review: `2-own-identity` |
+| 3 | Rig to chain | in review: `3-rig-to-chain` (from `main`) |
 | 4 | Rig preview: hear, apply, cancel | |
 | 5 | Level matching | |
 | 6 | Descriptor and resolver in C++ | |

@@ -1,3 +1,7 @@
+> **Tone Wizard** is a fork of the TONE3000 plugin. Below is the original README. Our build is called
+> `Tone Wizard` and keeps its presets, settings and logs in `Tone Wizard` folders. The `TONE3000` folders
+> named below belong to the official plugin, so don't delete those to reset ours.
+
 # TONE3000 Plugin
 
 A JUCE-based audio plugin (VST3, AU, CLAP, LV2, Standalone) that loads

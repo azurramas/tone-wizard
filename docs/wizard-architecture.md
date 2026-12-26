@@ -48,9 +48,11 @@ All three use the same data: a `ChainSnapshot` tree, written by `captureChainSna
 
 ### 1. Our own plugin, next to the official one (author's choice)
 
-Today our build has the same name, plugin ID and data folder as the installed TONE3000, and
-`script/install-plugin.sh` deletes the installed copy. We change the name, `PLUGIN_CODE`, bundle ID, LV2
-address, data and log folders, and the install script. This comes before anything is installed.
+Upstream's build has the same name, plugin ID and data folder as the installed TONE3000, and its
+`script/install-plugin.sh` deletes the installed copy. We changed the name, both 4-letter codes (`Twiz`, `Tnwz`),
+bundle ID, LV2 address, data and log folders, and the install script. The codes can still change until we first
+install it. The plugin's folder names come from `kAppName` in `AppData.h`, and `identity_tests.cpp`
+guards them.
 
 ### 2. "Hear" is a preview of a whole rig
 
@@ -162,15 +164,15 @@ cmake --build build --target DspTests              # about 60 s
 - Keep the key set while building, or put it in `.env`. CMake runs itself again when its files change, and without
   the key the new build can't sign in.
 - **Works:** the standalone app and `DspTests` compile without changes, and Xcode isn't needed for them. The app
-  hasn't been opened yet. 109 of the 376 tests ran, and all passed, as did `EqPinchTests`. The rest were skipped,
-  see below.
+  hasn't been opened yet. All 377 `DspTests` and `EqPinchTests` pass.
 - **Doesn't compile: `UiTestbed`**, the UI's test app. It's a separate project (`plugin/ui/README.md`). A
   lambda in `SelfTests.cpp` captures a structured binding, which this compiler doesn't support yet (LLVM does since
   version 16). The panel (task 10) needs this app, so update the Command Line Tools before then.
-- **Don't open this build or run all its tests before task 2.** Creating a `TONE3000Processor`, as the app and most
-  `DspTests` do, writes to TONE3000's log, may repair its data folder, and deletes locally loaded model files there
-  that haven't been used for a week (`cleanLocalModelStash`). These tests don't create one:
-
-  ```sh
-  build/test/DspTests_artefacts/Release/DspTests --gtest_filter='ChainOversampler*:IrConvolution*:MergeMixer*:ModelUrlAuth*:NamA2Engine*:NamEngine*:*/NamEngineTest*:PresetBackup*:PresetFile*:PresetManager*:RtWorkerPool*:SpreadTest*:StereoOffset*:TunerDetector*'
-  ```
+- **The app and the tests use the data folder.** Creating a `TONE3000Processor`, as both do, writes to the log, may
+  repair the data folder, and deletes locally loaded model files there that haven't been used for a week
+  (`cleanLocalModelStash`). Since task 2 that's our own folder, so all tests can run. Never do it with an older build:
+  it would use the official plugin's folder.
+- The plugin and the prototype share `~/Library/Application Support/Tone Wizard`. The prototype keeps its login there.
+- The installer scripts, the GitHub build and two Linux test scripts (`create-pkg.sh`, `script/installer`,
+  `.github/workflows`, `test/e2e`, `test-linux-window-scale.sh`) still look for files named `TONE3000`, so they fail
+  until we rename them. Nothing before a release needs them.
