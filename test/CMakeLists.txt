@@ -56,6 +56,7 @@ target_sources(DspTests PRIVATE
     src/preset_tests.cpp
     src/preset_backup_tests.cpp
     src/processor_tests.cpp
+    src/rig_tests.cpp
     src/spread_pre_tests.cpp
     src/spread_tests.cpp
     src/state_cache_tests.cpp
@@ -94,6 +95,9 @@ target_sources(DspTests PRIVATE
     ../plugin/src/StereoOffset.cpp
     ../plugin/src/TunerDetector.cpp
 )
+
+include("${CMAKE_CURRENT_SOURCE_DIR}/../plugin/src/wizard/Wizard.cmake")
+t3k_add_wizard(DspTests)
 
 target_include_directories(DspTests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../plugin/include

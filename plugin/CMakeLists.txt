@@ -410,6 +410,9 @@ target_sources(${PROJECT_NAME}
         src/PitchShift.cpp
 )
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/src/wizard/Wizard.cmake")
+t3k_add_wizard(${PROJECT_NAME})
+
 # Include GUI for Desktop builds
 if (NOT HEADLESS)
     target_sources(${PROJECT_NAME}
