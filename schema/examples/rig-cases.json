@@ -1,0 +1,1819 @@
+{
+ "about": "Shared by the Python and C++ rig conversion. Expected results are written by prototype/tests/test_rig_cases.py.",
+ "captures": [
+  {
+   "id": 1,
+   "title": "Made-up Tube Screamer",
+   "format": "nam",
+   "description": "not kept",
+   "user": {
+    "username": "example"
+   },
+   "downloads_count": 12,
+   "models": [
+    {
+     "id": 11,
+     "name": "capture",
+     "model_url": "https://test.invalid/11",
+     "size": "not kept"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Made-up amp ✨ \"quoted\"",
+   "format": "nam",
+   "description": "not kept",
+   "user": {
+    "username": "example"
+   },
+   "downloads_count": 12,
+   "models": [
+    {
+     "id": 22,
+     "name": "capture",
+     "model_url": "https://test.invalid/22",
+     "size": "not kept"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Made-up 4x12",
+   "format": "ir",
+   "description": "not kept",
+   "user": {
+    "username": "example"
+   },
+   "downloads_count": 12,
+   "models": [
+    {
+     "id": 33,
+     "name": "capture",
+     "model_url": "https://test.invalid/33",
+     "size": "not kept"
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "full rig, effects left out",
+   "chain": {
+    "schema_version": 1,
+    "name": "full rig, effects left out",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "gate",
+      "enabled": true,
+      "params": {
+       "threshold_db": -55,
+       "release_ms": 80
+      }
+     },
+     {
+      "type": "comp",
+      "enabled": true,
+      "params": {}
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "drive",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 1,
+       "model_id": 11
+      },
+      "params": {
+       "input_db": -3,
+       "output_db": 2.5
+      }
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {
+       "output_db": -6
+      }
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 3,
+       "model_id": 33
+      },
+      "params": {
+       "mix": 0.8
+      }
+     },
+     {
+      "type": "eq",
+      "enabled": true,
+      "params": {
+       "mid_db": 2
+      }
+     },
+     {
+      "type": "reverb",
+      "enabled": true,
+      "params": {}
+     }
+    ],
+    "output_db": 3
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.4375,
+      "outputGain": 0.5520833333333334,
+      "mix": 1.0,
+      "toneId": 1,
+      "activeModelId": 11,
+      "toneJson": {
+       "id": 1,
+       "title": "Made-up Tube Screamer",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 11,
+         "name": "capture",
+         "model_url": "https://test.invalid/11"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.375,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.6666666666666666,
+      "mix": 0.8,
+      "toneId": 3,
+      "activeModelId": 33,
+      "toneJson": {
+       "id": 3,
+       "title": "Made-up 4x12",
+       "format": "ir",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 33,
+         "name": "capture",
+         "model_url": "https://test.invalid/33"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 800.0,
+        "gainDb": 2.0,
+        "q": 0.9
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": {
+     "threshold": -55.0,
+     "release": 80.0
+    },
+    "notes": [
+     "comp left out: the plugin can't do it yet",
+     "reverb left out: the plugin can't do it yet"
+    ],
+    "warnings": 0
+   }
+  },
+  {
+   "name": "cuts go on the amp, the rest on the cab",
+   "chain": {
+    "schema_version": 1,
+    "name": "cuts go on the amp, the rest on the cab",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {}
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 3,
+       "model_id": 33
+      },
+      "params": {
+       "low_cut_hz": 100,
+       "high_cut_hz": 9000
+      }
+     },
+     {
+      "type": "eq",
+      "enabled": true,
+      "params": {
+       "low_cut_hz": 80,
+       "low_shelf_db": -2,
+       "mid_hz": 700,
+       "mid_db": 3,
+       "mid_q": 2,
+       "high_shelf_db": 1.5,
+       "high_cut_hz": 7500
+      }
+     }
+    ]
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowcut",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highcut",
+        "freqHz": 7500.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.6666666666666666,
+      "mix": 1.0,
+      "toneId": 3,
+      "activeModelId": 33,
+      "toneJson": {
+       "id": 3,
+       "title": "Made-up 4x12",
+       "format": "ir",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 33,
+         "name": "capture",
+         "model_url": "https://test.invalid/33"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": -2.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 700.0,
+        "gainDb": 3.0,
+        "q": 2.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 1.5,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": null,
+    "notes": [],
+    "warnings": 0
+   }
+  },
+  {
+   "name": "no cab: a cut wins over a shelf",
+   "chain": {
+    "schema_version": 1,
+    "name": "no cab: a cut wins over a shelf",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "drive",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 1,
+       "model_id": 11
+      },
+      "params": {}
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {}
+     },
+     {
+      "type": "eq",
+      "enabled": true,
+      "params": {
+       "low_cut_hz": 90,
+       "low_shelf_db": -2,
+       "high_shelf_db": 1
+      }
+     }
+    ]
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 1,
+      "activeModelId": 11,
+      "toneJson": {
+       "id": 1,
+       "title": "Made-up Tube Screamer",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 11,
+         "name": "capture",
+         "model_url": "https://test.invalid/11"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowcut",
+        "freqHz": 90.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 800.0,
+        "gainDb": 0.0,
+        "q": 0.9
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 1.0,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": null,
+    "notes": [
+     "lowshelf left out: the plugin can't combine it with a cut here"
+    ],
+    "warnings": 0
+   }
+  },
+  {
+   "name": "no cab: both cuts win",
+   "chain": {
+    "schema_version": 1,
+    "name": "no cab: both cuts win",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {}
+     },
+     {
+      "type": "eq",
+      "enabled": true,
+      "params": {
+       "low_cut_hz": 90,
+       "low_shelf_db": -2,
+       "high_shelf_db": 1,
+       "high_cut_hz": 6000
+      }
+     }
+    ]
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowcut",
+        "freqHz": 90.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 800.0,
+        "gainDb": 0.0,
+        "q": 0.9
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highcut",
+        "freqHz": 6000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": null,
+    "notes": [
+     "lowshelf left out: the plugin can't combine it with a cut here",
+     "highshelf left out: the plugin can't combine it with a cut here"
+    ],
+    "warnings": 0
+   }
+  },
+  {
+   "name": "no effects",
+   "chain": {
+    "schema_version": 1,
+    "name": "no effects",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {}
+     }
+    ]
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": null,
+    "notes": [],
+    "warnings": 0
+   }
+  },
+  {
+   "name": "switched off: gate and eq ignored, capture kept",
+   "chain": {
+    "schema_version": 1,
+    "name": "switched off: gate and eq ignored, capture kept",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "gate",
+      "enabled": false,
+      "params": {}
+     },
+     {
+      "type": "nam",
+      "enabled": false,
+      "role": "drive",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 1,
+       "model_id": 11
+      },
+      "params": {}
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {}
+     },
+     {
+      "type": "eq",
+      "enabled": false,
+      "params": {
+       "mid_db": 9
+      }
+     }
+    ]
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": false,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 1,
+      "activeModelId": 11,
+      "toneJson": {
+       "id": 1,
+       "title": "Made-up Tube Screamer",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 11,
+         "name": "capture",
+         "model_url": "https://test.invalid/11"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": null,
+    "notes": [],
+    "warnings": 0
+   }
+  },
+  {
+   "name": "a second gate and eq are left out",
+   "chain": {
+    "schema_version": 1,
+    "name": "a second gate and eq are left out",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "gate",
+      "enabled": true,
+      "params": {}
+     },
+     {
+      "type": "gate",
+      "enabled": true,
+      "params": {
+       "threshold_db": -20
+      }
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {}
+     },
+     {
+      "type": "eq",
+      "enabled": true,
+      "params": {
+       "mid_db": 1
+      }
+     },
+     {
+      "type": "eq",
+      "enabled": true,
+      "params": {
+       "mid_db": 9
+      }
+     }
+    ]
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 800.0,
+        "gainDb": 1.0,
+        "q": 0.9
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": {
+     "threshold": -60.0,
+     "release": 50.0
+    },
+    "notes": [
+     "gate left out: the plugin can't do it yet",
+     "eq left out: the plugin can't do it yet"
+    ],
+    "warnings": 0
+   }
+  },
+  {
+   "name": "params out of range or unknown",
+   "chain": {
+    "schema_version": 1,
+    "name": "params out of range or unknown",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "gate",
+      "enabled": true,
+      "params": {
+       "threshold_db": 50,
+       "sparkle": 1
+      }
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {
+       "input_db": -99,
+       "output_db": 1e+300
+      }
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 3,
+       "model_id": 33
+      },
+      "params": {
+       "mix": 2
+      }
+     }
+    ],
+    "output_db": -1000
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.0,
+      "outputGain": 1.0,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.6666666666666666,
+      "mix": 1.0,
+      "toneId": 3,
+      "activeModelId": 33,
+      "toneJson": {
+       "id": 3,
+       "title": "Made-up 4x12",
+       "format": "ir",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 33,
+         "name": "capture",
+         "model_url": "https://test.invalid/33"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": {
+     "threshold": 0.0,
+     "release": 50.0
+    },
+    "notes": [],
+    "warnings": 6
+   }
+  },
+  {
+   "name": "cab before the amp",
+   "chain": {
+    "schema_version": 1,
+    "name": "cab before the amp",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "ir",
+      "enabled": true,
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 3,
+       "model_id": 33
+      },
+      "params": {
+       "low_cut_hz": 100,
+       "high_cut_hz": 9000
+      }
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {}
+     },
+     {
+      "type": "eq",
+      "enabled": true,
+      "params": {
+       "low_cut_hz": 80,
+       "low_shelf_db": -2,
+       "mid_hz": 700,
+       "mid_db": 3,
+       "mid_q": 2,
+       "high_shelf_db": 1.5,
+       "high_cut_hz": 7500
+      }
+     }
+    ]
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "ir",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.6666666666666666,
+      "mix": 1.0,
+      "toneId": 3,
+      "activeModelId": 33,
+      "toneJson": {
+       "id": 3,
+       "title": "Made-up 4x12",
+       "format": "ir",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 33,
+         "name": "capture",
+         "model_url": "https://test.invalid/33"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     },
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowcut",
+        "freqHz": 80.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 700.0,
+        "gainDb": 3.0,
+        "q": 2.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highcut",
+        "freqHz": 7500.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": null,
+    "notes": [
+     "lowshelf left out: the plugin can't combine it with a cut here",
+     "highshelf left out: the plugin can't combine it with a cut here"
+    ],
+    "warnings": 0
+   }
+  },
+  {
+   "name": "two cabs",
+   "chain": {
+    "schema_version": 1,
+    "name": "two cabs",
+    "why": "",
+    "instrument": "guitar",
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "role": "amp",
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 2,
+       "model_id": 22
+      },
+      "params": {}
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 3,
+       "model_id": 33
+      },
+      "params": {
+       "low_cut_hz": 100,
+       "high_cut_hz": 9000
+      }
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "source": {
+       "kind": "tone3000",
+       "tone_id": 3,
+       "model_id": 33
+      },
+      "params": {
+       "low_cut_hz": 100,
+       "high_cut_hz": 9000
+      }
+     },
+     {
+      "type": "eq",
+      "enabled": true,
+      "params": {
+       "low_cut_hz": 80,
+       "low_shelf_db": -2,
+       "mid_hz": 700,
+       "mid_db": 3,
+       "mid_q": 2,
+       "high_shelf_db": 1.5,
+       "high_cut_hz": 7500
+      }
+     }
+    ]
+   },
+   "expected": {
+    "blocks": [
+     {
+      "type": "nam",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.5,
+      "mix": 1.0,
+      "toneId": 2,
+      "activeModelId": 22,
+      "toneJson": {
+       "id": 2,
+       "title": "Made-up amp ✨ \"quoted\"",
+       "format": "nam",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 22,
+         "name": "capture",
+         "model_url": "https://test.invalid/22"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.6666666666666666,
+      "mix": 1.0,
+      "toneId": 3,
+      "activeModelId": 33,
+      "toneJson": {
+       "id": 3,
+       "title": "Made-up 4x12",
+       "format": "ir",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 33,
+         "name": "capture",
+         "model_url": "https://test.invalid/33"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowcut",
+        "freqHz": 100.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 650.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highcut",
+        "freqHz": 7500.0,
+        "gainDb": 0.0,
+        "q": 0.71
+       }
+      ]
+     },
+     {
+      "type": "ir",
+      "enabled": true,
+      "inputGain": 0.5,
+      "outputGain": 0.6666666666666666,
+      "mix": 1.0,
+      "toneId": 3,
+      "activeModelId": 33,
+      "toneJson": {
+       "id": 3,
+       "title": "Made-up 4x12",
+       "format": "ir",
+       "user": {
+        "username": "example"
+       },
+       "downloads_count": 12,
+       "models": [
+        {
+         "id": 33,
+         "name": "capture",
+         "model_url": "https://test.invalid/33"
+        }
+       ]
+      },
+      "eq": [
+       {
+        "type": "lowshelf",
+        "freqHz": 100.0,
+        "gainDb": -2.0,
+        "q": 0.71
+       },
+       {
+        "type": "bell",
+        "freqHz": 250.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 700.0,
+        "gainDb": 3.0,
+        "q": 2.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 1600.0,
+        "gainDb": 0.0,
+        "q": 1.0
+       },
+       {
+        "type": "bell",
+        "freqHz": 3500.0,
+        "gainDb": 0.0,
+        "q": 1.4
+       },
+       {
+        "type": "highshelf",
+        "freqHz": 8000.0,
+        "gainDb": 1.5,
+        "q": 0.71
+       }
+      ]
+     }
+    ],
+    "gate": null,
+    "notes": [],
+    "warnings": 0
+   }
+  }
+ ]
+}
