@@ -1,13 +1,13 @@
-// The plugin's per-user data folder: the "TONE3000" folder under the OS's
+// The plugin's per-user data folder: the "Tone Wizard" folder under the OS's
 // app-data root, where the presets, the local-model stash, the machine-wide
 // settings and the UI preferences all live. One place computes it so every
 // store lands in the same folder, which is what lets a DAW, the standalone
 // app and (on iOS) the AUv3 extension work from one set of files.
 //
-//   macOS    ~/Library/Application Support/TONE3000
-//   Windows  %APPDATA%/TONE3000
-//   Linux    $XDG_CONFIG_HOME/TONE3000 (~/.config/TONE3000)
-//   iOS      <App Group container>/Library/TONE3000, else ~/Library/TONE3000
+//   macOS    ~/Library/Application Support/Tone Wizard
+//   Windows  %APPDATA%/Tone Wizard
+//   Linux    $XDG_CONFIG_HOME/Tone Wizard (~/.config/Tone Wizard)
+//   iOS      <App Group container>/Library/Tone Wizard, else ~/Library/Tone Wizard
 //
 // iOS is the only platform where the choice is not fixed. The app and its
 // AUv3 are separate processes with separate sandboxes, so the folder sits in
@@ -26,6 +26,13 @@
 #include <juce_core/juce_core.h>
 
 namespace t3k::appdata {
+
+// Our name, also used for every folder and lock we share between processes.
+// It must differ from upstream's "TONE3000", or we would read and overwrite
+// the official plugin's presets, settings and login. The standalone app's
+// own settings file follows PLUGIN_NAME in plugin/CMakeLists.txt, so keep
+// the two the same.
+inline constexpr const char* kAppName = "Tone Wizard";
 
 // The folder. Resolved once per process; may not exist yet.
 juce::File root();

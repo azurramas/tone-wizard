@@ -603,7 +603,7 @@ public:
 
   // Location of the on-disk diagnostic log. Single source of truth shared by the
   // FileLogger setup and the UI's "copy/reveal logs" actions so they never drift.
-  // macOS: ~/Library/Logs/TONE3000/TONE3000.log, Windows: %APPDATA%/TONE3000/TONE3000.log
+  // macOS: ~/Library/Logs/Tone Wizard/Tone Wizard.log, Windows: %APPDATA%/Tone Wizard/Tone Wizard.log
   static juce::File getLogFile();
 
   // Location of the shared machine-wide settings file (multi-core, the

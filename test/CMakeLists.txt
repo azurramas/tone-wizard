@@ -36,6 +36,7 @@ target_sources(DspTests PRIVATE
     src/gapless_preset_tests.cpp
     src/gate_tests.cpp
     src/host_program_tests.cpp
+    src/identity_tests.cpp
     src/ir_block_size_tests.cpp
     src/ir_classification_tests.cpp
     src/ir_stereo_tests.cpp
@@ -123,6 +124,8 @@ target_compile_definitions(DspTests PRIVATE
     JUCE_MODAL_LOOPS_PERMITTED=1
     # Absolute path to the test assets, so the binary runs from anywhere.
     T3K_TEST_FILES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/files"
+    # For identity_tests.cpp.
+    T3K_PLUGIN_NAME="$<TARGET_PROPERTY:TONE3000,JUCE_PLUGIN_NAME>"
     # Exposes is_a2_shape, which ProcessorModelLoader.cpp uses to gate
     # drop-loaded local NAM files (same as plugin/CMakeLists.txt).
     NAM_ENABLE_A2_FAST

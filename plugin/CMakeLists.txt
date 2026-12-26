@@ -17,8 +17,13 @@ elseif(NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET OR CMAKE_OSX_DEPLOYMENT_TARGET ST
 endif()
 
 # Required by JUCE
-set(PLUGIN_NAME "TONE3000")            # Name of the plugin (used in the UI)
-set(PLUGIN_CODE T3K0)                # Unique 4-letter code for the plugin
+set(PLUGIN_NAME "Tone Wizard")         # Name of the plugin; same as kAppName in include/AppData.h
+# Hosts tell plugins apart by these codes, so they must differ from upstream's
+# (T3K0 / TFTF) and never change after the first release. One upper-case
+# letter, then lower case: GarageBand accepts nothing else.
+set(PLUGIN_CODE Twiz)                # Unique 4-letter code for the plugin
+set(PLUGIN_MANUFACTURER_CODE Tnwz)   # Unique 4-letter code for its maker
+set(PLUGIN_BUNDLE_ID "com.tonewizard.plugin")
 
 # Version comes from the repo-root VERSION file (single source of truth).
 # Read here too so this directory still configures standalone. The file may
@@ -218,9 +223,9 @@ endif()
 #   own container.
 # The microphone and Bluetooth permission strings the plugin already declares
 # are the same keys iOS wants, so they are left in the shared block below.
-set(_t3k_ios_args "")
+set(_t3k_ios_args BUNDLE_ID "${PLUGIN_BUNDLE_ID}")  # replaced below on iOS
 if (T3K_IOS)
-    set(T3K_IOS_BUNDLE_ID "com.TONE3000.TONE3000" CACHE STRING
+    set(T3K_IOS_BUNDLE_ID "${PLUGIN_BUNDLE_ID}" CACHE STRING
         "Bundle identifier for the iOS app (override to sign under a personal team)")
     set(T3K_IOS_BUILD_NUMBER "1" CACHE STRING
         "CFBundleVersion for the iOS app: bump on every upload of one marketing version")
@@ -256,7 +261,7 @@ else()
 endif()
 
 juce_add_plugin(${PROJECT_NAME}
-    COMPANY_NAME TONE3000
+    COMPANY_NAME "Tone Wizard"
     PLUGIN_NAME ${PLUGIN_NAME}
     IS_SYNTH FALSE
     # Pro Tools insert folders. Unset is None ("Other"). Harmonic is where
@@ -267,20 +272,20 @@ juce_add_plugin(${PROJECT_NAME}
     # hosts route their MIDI to us, standalone merges enabled MIDI inputs.
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
-    PLUGIN_MANUFACTURER_CODE TFTF
+    PLUGIN_MANUFACTURER_CODE ${PLUGIN_MANUFACTURER_CODE}
     PLUGIN_CODE ${PLUGIN_CODE}
     FORMATS ${_plugin_formats}
     # The LV2 URI is the plugin's permanent identity in LV2 hosts (it keys
     # sessions and presets). Never change it once released.
-    LV2URI "https://www.tone3000.com/plugin"
-    PRODUCT_NAME ${PROJECT_NAME}
+    LV2URI "urn:tonewizard:plugin"
+    PRODUCT_NAME ${PLUGIN_NAME}
     VST3_AUTO_MANIFEST ${VST3_MANIFEST}
     MICROPHONE_PERMISSION_ENABLED TRUE
-    MICROPHONE_PERMISSION_TEXT "TONE3000 needs microphone access for audio input processing."
+    MICROPHONE_PERMISSION_TEXT "Tone Wizard needs microphone access for audio input processing."
     # Without this Info.plist key, macOS TCC kills the app the moment the
     # Bluetooth MIDI pairing dialog touches CoreBluetooth.
     BLUETOOTH_PERMISSION_ENABLED TRUE
-    BLUETOOTH_PERMISSION_TEXT "TONE3000 uses Bluetooth to find and pair Bluetooth MIDI controllers."
+    BLUETOOTH_PERMISSION_TEXT "Tone Wizard uses Bluetooth to find and pair Bluetooth MIDI controllers."
     # Publish the launch floor in Info.plist too. The Mach-O slices already
     # carry their minimums (10.15 Intel, 11.0 arm64), but Launch Services and
     # Finder's Get Info read LSMinimumSystemVersion, and without it the app
@@ -657,7 +662,7 @@ if (NOT HEADLESS AND BUILD_CLAP)
         EXCLUDE_FROM_ALL YES
     )
     clap_juce_extensions_plugin(TARGET ${PROJECT_NAME}
-        CLAP_ID "com.tone3000.plugin"
+        CLAP_ID "${PLUGIN_BUNDLE_ID}"
         CLAP_FEATURES audio-effect distortion)
 endif()
 

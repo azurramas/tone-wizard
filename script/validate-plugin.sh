@@ -98,7 +98,7 @@ for format in "${formats[@]}"; do
         continue
       fi
       if [ "$format" = "AU" ]; then
-        src="$artefacts/AU/TONE3000.component"
+        src="$artefacts/AU/Tone Wizard.component"
         if [ ! -d "$src" ]; then
           echo "Not found: $src (build it first: cmake --build build)" >&2
           failures+=(AU)
@@ -106,13 +106,13 @@ for format in "${formats[@]}"; do
         fi
         dest_dir="$HOME/Library/Audio/Plug-Ins/Components"
         mkdir -p "$dest_dir"
-        rm -rf "$dest_dir/TONE3000.component"
+        rm -rf "$dest_dir/Tone Wizard.component"
         cp -R "$src" "$dest_dir/"
         # Restart the registrar so auval sees the fresh copy immediately.
         killall -9 AudioComponentRegistrar 2> /dev/null || true
-        target="$dest_dir/TONE3000.component"
+        target="$dest_dir/Tone Wizard.component"
       else
-        target="$artefacts/VST3/TONE3000.vst3"
+        target="$artefacts/VST3/Tone Wizard.vst3"
         if [ ! -d "$target" ]; then
           echo "Not found: $target (build it first: cmake --build build)" >&2
           failures+=(VST3)
@@ -132,7 +132,7 @@ for format in "${formats[@]}"; do
         skip CLAP "clap-validator not found; get a release from github.com/free-audio/clap-validator and put it on PATH or in build/tools/"
         continue
       fi
-      target="$artefacts/CLAP/TONE3000.clap"
+      target="$artefacts/CLAP/Tone Wizard.clap"
       if [ ! -d "$target" ]; then
         echo "Not found: $target (build it first: cmake --build build)" >&2
         failures+=(CLAP)
@@ -149,14 +149,14 @@ for format in "${formats[@]}"; do
         skip LV2 "lv2lint not installed (Linux: install lv2lint; no macOS validator exists)"
         continue
       fi
-      target="$artefacts/LV2/TONE3000.lv2"
+      target="$artefacts/LV2/Tone Wizard.lv2"
       if [ ! -d "$target" ]; then
         echo "Not found: $target (build it first: cmake --build build)" >&2
         failures+=(LV2)
         continue
       fi
       banner "lv2lint: LV2 ($build_type)"
-      if ! LV2_PATH="$artefacts/LV2" lv2lint "https://www.tone3000.com/plugin"; then
+      if ! LV2_PATH="$artefacts/LV2" lv2lint "urn:tonewizard:plugin"; then
         failures+=(LV2)
       fi
       ;;

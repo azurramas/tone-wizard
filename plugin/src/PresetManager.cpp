@@ -61,17 +61,17 @@ juce::File PresetManager::defaultSystemFactoryDir() {
     bundle = bundle.getParentDirectory().getParentDirectory();
   return bundle.getChildFile("FactoryPresets");
 #elif JUCE_MAC
-  return juce::File("/Library/Application Support/TONE3000/Presets/Factory");
+  return juce::File("/Library/Application Support").getChildFile(t3k::appdata::kAppName).getChildFile("Presets/Factory");
 #elif JUCE_WINDOWS
   // ProgramData; matches the Inno Setup {commonappdata} destination.
   return juce::File::getSpecialLocation(juce::File::commonApplicationDataDirectory)
-      .getChildFile("TONE3000")
+      .getChildFile(t3k::appdata::kAppName)
       .getChildFile("Presets")
       .getChildFile("Factory");
 #elif JUCE_LINUX
   // The tarball installs per-user (into factoryDir); this path is the hook
   // for system-wide/distro packaging.
-  return juce::File("/usr/share/TONE3000/Presets/Factory");
+  return juce::File("/usr/share").getChildFile(t3k::appdata::kAppName).getChildFile("Presets/Factory");
 #else
   return {};
 #endif
