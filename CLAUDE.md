@@ -9,6 +9,8 @@ before starting any task. This file holds the rules that apply in every session.
 
 - This repo (`tone-wizard`) is a GitHub fork of `tone-3000/tone3000-plugin`.
 - Remotes: `origin` = our fork; `upstream` = TONE3000's repo (fetch/merge updates only).
+- At the start of each task, run `git fetch upstream` and tell the author what's new. An update goes on its own
+  branch, never mixed with our work.
 - **PRs always target our own fork (`<author>/tone-wizard`), never `tone-3000/tone3000-plugin`.**
   GitHub defaults the base repository to upstream on forks — always check it.
 - The `gh` CLI is not installed: don't try to open PRs. When a PR is wanted, push the branch only
@@ -62,6 +64,7 @@ Lets work continue, also overnight, while the author reviews one small change at
 - Stop and ask instead of building on an open question or a matter of taste.
 - Hand over each branch, bottom one first, with a review summary, how to try it, and the command to see only
   its changes (`git diff <branch below>...<branch>`).
+- After a merge into `main`, scan the new commits for secrets and offer to push `main` to `origin`.
 - The author approves each branch before it goes into `main`. Changes to a lower branch are carried up into
   the ones above, and those are tested again.
 
