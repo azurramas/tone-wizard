@@ -575,6 +575,7 @@ bool TONE3000Processor::beginAudition(const juce::String& toneJsonString,
   const ParsedTone parsed = parseToneForLoading(toneJsonString);
   if (!parsed.valid)
     return false;
+  endRigPreview();  // trying a tone in a previewed rig keeps the rig
 
   ChainBlock* block = audition ? findBlockById(audition->blockId) : nullptr;
   if (block != nullptr) {
@@ -1295,7 +1296,7 @@ juce::var TONE3000Processor::getChainState(int knownRevision) const {
     if (merged)
       copyLane(ChainSide::Tail, tail);
 
-    canUndo = chainHistory.canUndo();
+    canUndo = chainHistory.canUndo() || rigPreviewBase.isValid();
     canRedo = chainHistory.canRedo();
     if (audition)
       auditionBlockId = audition->blockId;

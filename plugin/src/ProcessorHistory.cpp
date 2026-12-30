@@ -15,6 +15,8 @@
 // blocks that actually changed.
 
 juce::ValueTree TONE3000Processor::captureChainSnapshot(bool includeModelData) const {
+  if (rigPreviewBase.isValid())
+    return rigPreviewSnapshot(includeModelData);
   juce::ValueTree snapshot("ChainSnapshot");
   snapshot.setProperty("stereoEnabled", stereoEnabled.load(), nullptr);
   // The routing travels with the chains (undo, presets, DAW state all share
@@ -44,6 +46,7 @@ juce::ValueTree TONE3000Processor::captureChainSnapshot(bool includeModelData) c
 }
 
 void TONE3000Processor::pushChainHistory(const juce::String& coalesceKey) {
+  endRigPreview();  // editing a previewed rig keeps it
   // Mid-gesture updates skip the (comparatively pricey) serialization
   // entirely; the entry on top of the stack already holds the pre-gesture
   // state, which is exactly what undo should restore.
@@ -236,6 +239,7 @@ TONE3000Processor::Lane TONE3000Processor::restoreChainSnapshot(const juce::Valu
   // The restored chain is the whole truth: an audition ends here, its block
   // reconciled like any other the snapshot does not hold.
   audition.reset();
+  rigPreviewBase = {};
 
   const auto homeOf = [&](const char* property) {
     return snapshot.getProperty(property).toString() == "right" ? ChainSide::Right
@@ -296,6 +300,9 @@ TONE3000Processor::Lane TONE3000Processor::restoreChainSnapshot(const juce::Valu
 }
 
 bool TONE3000Processor::undoChain() {
+  if (cancelRigPreview())
+    return true;
+
   // No-op undos (hotkey spam at the stack end) must not dip the audio, so
   // check the stack before arming the fade.
   {
@@ -312,12 +319,15 @@ bool TONE3000Processor::undoChain() {
   ChainEditFade editFade(*this);
 
   Lane retired;  // destroyed after the lock; see restoreChainSnapshot
+  juce::ValueTree restored;
   {
     juce::ScopedLock lock(chainMutex);
     if (!chainHistory.canUndo())
       return false;
-    retired = restoreChainSnapshot(chainHistory.undo(captureChainSnapshot()));
+    restored = chainHistory.undo(captureHistoryStep(chainHistory.nextUndo()));
+    retired = restoreChainSnapshot(restored);
   }
+  restoreRigGate(restored);
   DBG("Chain undo applied");
 
   // The restore may have queued background reloads (undone model/tone
@@ -329,6 +339,9 @@ bool TONE3000Processor::undoChain() {
 }
 
 bool TONE3000Processor::redoChain() {
+  if (cancelRigPreview())
+    return true;
+
   {
     juce::ScopedLock lock(chainMutex);
     if (!chainHistory.canRedo())
@@ -341,12 +354,15 @@ bool TONE3000Processor::redoChain() {
   ChainEditFade editFade(*this);
 
   Lane retired;  // destroyed after the lock; see restoreChainSnapshot
+  juce::ValueTree restored;
   {
     juce::ScopedLock lock(chainMutex);
     if (!chainHistory.canRedo())
       return false;
-    retired = restoreChainSnapshot(chainHistory.redo(captureChainSnapshot()));
+    restored = chainHistory.redo(captureHistoryStep(chainHistory.nextRedo()));
+    retired = restoreChainSnapshot(restored);
   }
+  restoreRigGate(restored);
   DBG("Chain redo applied");
 
   // See undoChain: hold the mute through any queued reloads.

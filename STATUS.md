@@ -6,14 +6,14 @@ Update it at the end of each task. Keep it under a page: replace old text, don't
 **Now:** Phase 2. The plugin builds under our own name, and the author has opened the app and signed in. C++ can check
 a rig and turn it into a plugin chain (`plugin/src/wizard/`), but nothing in the plugin calls that yet. How to build,
 and what doesn't work: `docs/wizard-architecture.md`, "Building on the author's Mac".
-**Next:** task 4, in two branches: `4-rig-preview`, then `5-rig-download`. Plan: `docs/rig-preview-plan.md`.
+**Next:** the author reviews `4-rig-preview`. Then `5-rig-download`. Plan for both: `docs/rig-preview-plan.md`.
 
 | # | Phase 2 task (details: `PLAN.md` §9) | State |
 |---|---|---|
 | 1 | First build | done |
 | 2 | Own identity, next to the official plugin | done |
 | 3 | Rig to chain | done |
-| 4 | Rig preview: hear, apply, cancel | next |
+| 4 | Rig preview: hear, apply, cancel | in review: `4-rig-preview`; then `5-rig-download` |
 | 5 | Level matching | |
 | 6 | Descriptor and resolver in C++ | |
 | 7 | Catalog limits | |

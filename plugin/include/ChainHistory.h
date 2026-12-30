@@ -9,7 +9,8 @@
  * Ownership/threading: owned by the processor and only touched while
  * `chainMutex` is held, so it needs no locking of its own. Entries are
  * settings-only ValueTrees (tone JSON + params, never model bytes), so a full
- * stack costs at most a few hundred KB.
+ * stack costs at most a few hundred KB. The exception is the newest step made
+ * by applying a rig (wizard/RigPreview.cpp), which keeps its model bytes.
  *
  * Undo model: mutators push the *pre-mutation* snapshot. Undo hands back the
  * top entry and stores the caller's current snapshot on the redo stack; redo
@@ -68,6 +69,17 @@ public:
     juce::ValueTree out = std::move(redoStack.back().state);
     redoStack.pop_back();
     return out;
+  }
+
+  /** What undo / redo would restore next. Only call when canUndo / canRedo. */
+  const juce::ValueTree& nextUndo() const { return undoStack.back().state; }
+  const juce::ValueTree& nextRedo() const { return redoStack.back().state; }
+
+  template <typename Function>
+  void forEachState(Function&& function) {
+    for (auto* stack : {&undoStack, &redoStack})
+      for (Entry& entry : *stack)
+        function(entry.state);
   }
 
   /** Drop everything (e.g. after a project/state load; undoing across it

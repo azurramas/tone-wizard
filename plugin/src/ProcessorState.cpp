@@ -311,6 +311,7 @@ void TONE3000Processor::getStateInformation(juce::MemoryBlock& destData) {
     // referenced models' bytes embedded so the project reopens offline
     // (see serializeChainToTree for what qualifies).
     state.appendChild(captureChainSnapshot(true), nullptr);
+    storeOwnGate(state.getChildWithName("PARAMETERS"));
   }
 
   // Magic-prefixed binary ValueTree stream. Binary rather than XML so the

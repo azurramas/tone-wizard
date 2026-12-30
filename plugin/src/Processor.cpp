@@ -431,8 +431,12 @@ void TONE3000Processor::handleAsyncUpdate() {
     juce::ScopedLock lock(stagedPresetLock);
     staged = std::move(readyStagedPreset);
   }
-  if (staged != nullptr && staged->generation == presetStageGeneration.load())
-    applyPreset(staged->presetId, staged->preset, staged.get());
+  if (staged != nullptr && staged->generation == presetStageGeneration.load()) {
+    if (staged->rig.isValid())
+      spliceRig(*staged);
+    else
+      applyPreset(staged->presetId, staged->preset, staged.get());
+  }
   // `staged` dies here, outside chainMutex, with the outgoing engines it
   // took over: engine teardown is too heavy to run under the lock.
 }

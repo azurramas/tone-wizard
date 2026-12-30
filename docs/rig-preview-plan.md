@@ -1,6 +1,7 @@
 # Plan: rig preview (Phase 2, task 4)
 
-Written 2026-12-26 from reading the code; nothing here is built yet. It works out decision 2 in
+Written 2026-12-26 from reading the code. Part 1 of the split is built (`plugin/src/wizard/RigPreview.cpp`), part 2
+isn't. It works out decision 2 in
 `wizard-architecture.md`: hear a whole rig, then Apply or Cancel it.
 
 ## How it works
@@ -34,7 +35,8 @@ A request number, as presets use (`presetStageGeneration`), makes sure only the 
 | Event | Behaviour |
 |---|---|
 | The user turns a knob or moves a block | Apply first, then do the edit: two undo steps |
-| Undo | Cancel the preview, nothing more |
+| Undo or redo | Cancel the preview, nothing more |
+| The user turns a gate knob | Keep previewing. Apply keeps the change, Cancel drops it |
 | Preset, project load, reset | End the preview, then load |
 | Trying a single tone from the browser | Apply first |
 | Download fails | Keep the current rig, show the error on the card |

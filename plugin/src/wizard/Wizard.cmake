@@ -17,7 +17,8 @@ function(t3k_add_wizard target)
         "${T3K_WIZARD_DIR}/ChainFormat.h"
         "${T3K_WIZARD_DIR}/ChainFormat.cpp"
         "${T3K_WIZARD_DIR}/Rig.h"
-        "${T3K_WIZARD_DIR}/Rig.cpp")
+        "${T3K_WIZARD_DIR}/Rig.cpp"
+        "${T3K_WIZARD_DIR}/RigPreview.cpp")
     target_include_directories(${target} PRIVATE "${T3K_WIZARD_DIR}/..")
     target_link_libraries(${target} PRIVATE WizardData)
 endfunction()

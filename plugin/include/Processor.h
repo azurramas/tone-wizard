@@ -33,6 +33,10 @@
 #include "PresetManager.h"
 #include "TunerDetector.h"
 
+namespace t3k::wizard {
+struct Rig;
+}
+
 class TONE3000Processor;
 
 class TONE3000Processor : public juce::AudioProcessor,
@@ -202,6 +206,20 @@ public:
   bool beginAudition(const juce::String& toneJsonString, const std::string& targetId);
   bool commitAudition();
   bool cancelAudition();
+  // Rig preview (wizard/RigPreview.cpp): the audition idea for a whole rig.
+  // The rig and its gate are heard, but saves, presets and undo keep
+  // describing the user's own rig until applyRigPreview, which leaves one
+  // undo step. A chain edit applies the preview first, undo and redo only
+  // cancel it (also before it is heard), and loading a preset or project ends it. Previewing another
+  // rig keeps the same own rig to go back to. Message thread only.
+  //
+  // previewRig needs every capture's bytes in the rig's tree (ModelCache),
+  // and returns false without them. The current rig plays on while the new
+  // one is prepared; applyRigPreview returns false until it has taken over.
+  bool previewRig(const t3k::wizard::Rig& rig);
+  bool applyRigPreview();
+  bool cancelRigPreview();
+  bool isPreviewingRig() const;
   // Best-effort tone metadata re-sync: merge a fresh /tones/{id} API payload
   // into every non-local block holding that tone (every lane). The stored
   // models array is preserved per block (native persists only the active
@@ -563,6 +581,8 @@ public:
     presetManager = PresetManager(baseDir);
     hostProgramInfoCache.clear();
   }
+  // Undo steps, to check what they keep in memory. No locking.
+  ChainHistory& chainHistoryForTesting() { return chainHistory; }
 
   // Tuner: enabled by the UI while the tuner screen is visible. Reads the raw
   // (pre-gain, pre-gate) input so gating never starves the pitch detector.
@@ -948,6 +968,32 @@ private:
   // `block`'s settings, tone and model bytes moved onto a block of its own:
   // what an audition in place of its tone keeps of it.
   std::unique_ptr<ChainBlock> detachCommittedTone(ChainBlock& block);
+
+  // Rig preview internals (wizard/RigPreview.cpp). The user's own rig while
+  // a preview is up, with its captures and gate; invalid otherwise. This and
+  // everything below down to rigPreviewSnapshot: caller holds chainMutex.
+  juce::ValueTree rigPreviewBase;
+  struct PendingRigSwap {
+    int generation = -1;  // see presetStageGeneration
+    bool cancels = false;
+  };
+  PendingRigSwap pendingRigSwap;
+  bool isRigSwapPending() const { return pendingRigSwap.generation == presetStageGeneration.load(); }
+  // Ends the preview, keeping its rig: the base becomes an undo step. False
+  // when there was none.
+  bool endRigPreview();
+  // The chain with its captures and gate, as an undo step for a rig swap.
+  juce::ValueTree captureRigStep() const;
+  // What undo / redo stores of the current chain when it restores `target`.
+  juce::ValueTree captureHistoryStep(const juce::ValueTree& target);
+  // What captureChainSnapshot returns during a preview.
+  juce::ValueTree rigPreviewSnapshot(bool includeModelData) const;
+  // Set the gate as `snapshot` has it, if it does. Not under chainMutex.
+  void restoreRigGate(const juce::ValueTree& snapshot);
+  // Put the user's own gate into a parameter list that is being saved. For
+  // saves from other threads, do it in the same lock as the chain.
+  void storeOwnGate(const juce::ValueTree& params) const;
+
   // Everything loadTone / swapTone / beginAudition need from a raw tone JSON
   // string, and the two things they do with it (ProcessorChain.cpp).
   struct ParsedTone;
@@ -1213,7 +1259,11 @@ private:
     std::map<std::string, StagedEngine> engines;  // by snapshot block id
     juce::uint32 requestedAtMs = 0;
     int buildMs = 0;
+    juce::ValueTree rig;  // when valid, this is a rig preview swap, not a preset
+    bool cancelsRigPreview = false;
   };
+  void stageRig(const juce::ValueTree& rig, bool cancels);
+  void spliceRig(StagedPreset& staged);
 
   /** The engines `snapshot`'s restore will need and can be built ahead from
       bytes in hand (embedded in the preset, or cached on the live block),
