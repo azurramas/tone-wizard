@@ -31,7 +31,7 @@ A request number, as presets use (`presetStageGeneration`), makes sure only the 
 
 ## What else can happen during a preview
 
-| Event | Suggested behaviour |
+| Event | Behaviour |
 |---|---|
 | The user turns a knob or moves a block | Apply first, then do the edit: two undo steps |
 | Undo | Cancel the preview, nothing more |
@@ -57,8 +57,8 @@ clicks end on the second. `gapless_preset_tests.cpp` and `audition_tests.cpp` al
 **To find out:** how much memory three rigs and the base take, and whether a running download can be stopped. Today it
 can't: `fetchModelFromUrl` allows 30 s to connect and 2 minutes to read, so we would ignore a late result.
 
-## Questions for the author
+## Agreed with the author (2026-12-31)
 
-1. Turning a knob during a preview: apply the rig, as suggested, or lock the chain until Apply?
-2. Undo during a preview: only cancel, as suggested?
-3. A rig without a gate switches yours off, so high-gain rigs may hum. Keep yours on instead?
+1. Turning a knob during a preview applies the rig first.
+2. Undo during a preview only cancels it.
+3. A rig without a gate switches the user's gate off, so you hear the rig as designed. One click turns it back on.

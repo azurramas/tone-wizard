@@ -3,16 +3,17 @@
 Where we are, for picking up in a new session. `PLAN.md` holds the plan; this file only tracks it.
 Update it at the end of each task. Keep it under a page: replace old text, don't append a log.
 
-**Now:** Phase 2. The unchanged plugin builds on the author's Mac; how, and what doesn't work yet:
-`docs/wizard-architecture.md`, "Building on the author's Mac".
-**Next:** the author reviews task 3. Then task 4, planned in `docs/rig-preview-plan.md`.
+**Now:** Phase 2. The plugin builds under our own name, and the author has opened the app and signed in. C++ can check
+a rig and turn it into a plugin chain (`plugin/src/wizard/`), but nothing in the plugin calls that yet. How to build,
+and what doesn't work: `docs/wizard-architecture.md`, "Building on the author's Mac".
+**Next:** task 4, in two branches: `4-rig-preview`, then `5-rig-download`. Plan: `docs/rig-preview-plan.md`.
 
 | # | Phase 2 task (details: `PLAN.md` §9) | State |
 |---|---|---|
 | 1 | First build | done |
 | 2 | Own identity, next to the official plugin | done |
-| 3 | Rig to chain | in review: `3-rig-to-chain` |
-| 4 | Rig preview: hear, apply, cancel | |
+| 3 | Rig to chain | done |
+| 4 | Rig preview: hear, apply, cancel | next |
 | 5 | Level matching | |
 | 6 | Descriptor and resolver in C++ | |
 | 7 | Catalog limits | |
@@ -32,6 +33,7 @@ Phase 3 adds the effects: reverb, delay, chorus, compressor.
 
 **Good to know**
 
+- The plugin isn't installed in any DAW yet. Its codes are agreed and must stay the same once it is.
 - Findings about the TONE3000 API and PresetBuilder: `prototype/NOTES.md`.
 - Get 3 rigs: `cd prototype && .venv/bin/python tone_prompt.py "karnivool rhythm"` (needs `GEMINI_API_KEY`
   in `.env`; results go to `prototype/out/`, which git ignores). `--install` adds them to the plugin. The AI's instructions: `prompts/system.md`.

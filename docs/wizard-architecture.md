@@ -50,9 +50,9 @@ All three use the same data: a `ChainSnapshot` tree, written by `captureChainSna
 
 Upstream's build has the same name, plugin ID and data folder as the installed TONE3000, and its
 `script/install-plugin.sh` deletes the installed copy. We changed the name, both 4-letter codes (`Twiz`, `Tnwz`),
-bundle ID, LV2 address, data and log folders, and the install script. The codes can still change until we first
-install it. The plugin's folder names come from `kAppName` in `AppData.h`, and `identity_tests.cpp`
-guards them.
+bundle ID, LV2 address, data and log folders, and the install script. The author agreed to the codes on
+2026-12-30; they must not change once it's installed. The plugin's folder names come from `kAppName` in
+`AppData.h`, and `identity_tests.cpp` guards them.
 
 ### 2. "Hear" is a preview of a whole rig
 
@@ -164,7 +164,7 @@ cmake --build build --target DspTests              # about 60 s
 - Keep the key set while building, or put it in `.env`. CMake runs itself again when its files change, and without
   the key the new build can't sign in.
 - **Works:** the standalone app and `DspTests` compile without changes, and Xcode isn't needed for them. The app
-  hasn't been opened yet. All 377 `DspTests` and `EqPinchTests` pass.
+  opens, signs in and plays a capture (2026-12-30). All `DspTests` and `EqPinchTests` pass.
 - **Doesn't compile: `UiTestbed`**, the UI's test app. It's a separate project (`plugin/ui/README.md`). A
   lambda in `SelfTests.cpp` captures a structured binding, which this compiler doesn't support yet (LLVM does since
   version 16). The panel (task 10) needs this app, so update the Command Line Tools before then.
