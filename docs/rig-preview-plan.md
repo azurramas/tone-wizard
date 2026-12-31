@@ -32,6 +32,9 @@ A request number, as presets use (`presetStageGeneration`), makes sure only the 
 
 ## What else can happen during a preview
 
+The panel locks everything except the picker, input and output volume, and the tuner if it fits (tasks 9 and 10). The
+rules below are the safety net for what a screen can't lock, such as a DAW or a MIDI pedal.
+
 | Event | Behaviour |
 |---|---|
 | The user turns a knob or moves a block | Apply first, then do the edit: two undo steps |
@@ -61,6 +64,8 @@ can't: `fetchModelFromUrl` allows 30 s to connect and 2 minutes to read, so we w
 
 ## Agreed with the author (2026-12-31)
 
-1. Turning a knob during a preview applies the rig first.
+1. During a preview, the picker is the only way out: Apply or Cancel. Chain, presets, undo, gate, tone knobs and pitch
+   are locked on screen. Hear works on all three rigs, as often as you like. Should an edit get through, it applies
+   the rig first.
 2. Undo during a preview only cancels it.
 3. A rig without a gate switches the user's gate off, so you hear the rig as designed. One click turns it back on.

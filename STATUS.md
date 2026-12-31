@@ -4,16 +4,16 @@ Where we are, for picking up in a new session. `PLAN.md` holds the plan; this fi
 Update it at the end of each task. Keep it under a page: replace old text, don't append a log.
 
 **Now:** Phase 2. The plugin builds under our own name, and the author has opened the app and signed in. C++ can check
-a rig and turn it into a plugin chain (`plugin/src/wizard/`), but nothing in the plugin calls that yet. How to build,
+a rig, turn it into a plugin chain and preview it (`plugin/src/wizard/`), but no button uses that yet. How to build,
 and what doesn't work: `docs/wizard-architecture.md`, "Building on the author's Mac".
-**Next:** the author reviews `4-rig-preview`. Then `5-rig-download`. Plan for both: `docs/rig-preview-plan.md`.
+**Next:** `5-rig-download`, the second half of task 4. Plan: `docs/rig-preview-plan.md`.
 
 | # | Phase 2 task (details: `PLAN.md` §9) | State |
 |---|---|---|
 | 1 | First build | done |
 | 2 | Own identity, next to the official plugin | done |
 | 3 | Rig to chain | done |
-| 4 | Rig preview: hear, apply, cancel | in review: `4-rig-preview`; then `5-rig-download` |
+| 4 | Rig preview: hear, apply, cancel | swap done; next: download |
 | 5 | Level matching | |
 | 6 | Descriptor and resolver in C++ | |
 | 7 | Catalog limits | |

@@ -98,8 +98,8 @@ presets all include it.
 
 ### 4. The AI panel takes the tuner's place
 
-A header button opens it over the chain area (1024×406). The knobs below stay usable while you listen, and
-presets and undo stay in the header. The cards list each rig's blocks, since the chain itself is hidden.
+A header button opens it over the chain area (1024×406). While a rig is previewed, everything but the
+picker and the input and output volume is locked (`rig-preview-plan.md`). The cards list each rig's blocks, since the chain itself is hidden.
 Rejected: a popup, which closes as soon as you touch a knob, and a side panel, which doesn't fit the fixed width.
 
 - The panel's work stops when the plugin window closes; the plugin's design favours this. The last prompt and
